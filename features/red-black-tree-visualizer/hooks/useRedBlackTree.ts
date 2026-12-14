@@ -386,6 +386,187 @@ export const useRedBlackTree = () => {
     syncVisuals();
   }, [operation, syncVisuals]);
 
+  const transplant = (u: InternalNode, v: InternalNode | null) => {
+    if (!u.parent) rootRef.current = v;
+    else if (u === u.parent.left) u.parent.left = v;
+    else u.parent.right = v;
+    if (v) v.parent = u.parent;
+  };
+
+  const treeMin = (n: InternalNode): InternalNode => {
+    let curr = n;
+    while (curr.left) curr = curr.left;
+    return curr;
+  };
+
+  const remove = useCallback(async (value: number) => {
+    if (operation !== 'idle' || !rootRef.current) return;
+    const runId = ++runIdRef.current;
+    setOperation('fixing');
+    try {
+      let z: InternalNode | null = rootRef.current;
+      while (z) {
+        checkingIdsRef.current = new Set([z.id]);
+        setMessage(`Searching ${value} to delete (at ${z.value})...`);
+        syncVisuals();
+        await wait(runId, speedRef.current * 0.55);
+        if (value === z.value) break;
+        z = value < z.value ? z.left : z.right;
+      }
+      checkingIdsRef.current.clear();
+
+      if (!z) {
+        setMessage(`${value} not found.`);
+        play('error');
+        setOperation('idle');
+        syncVisuals();
+        return;
+      }
+
+      violatingIdRef.current = z.id;
+      setMessage(`Deleting ${value} (${z.color})...`);
+      play('delete');
+      syncVisuals();
+      await wait(runId);
+      violatingIdRef.current = null;
+
+      let y = z;
+      let yOrigColor = y.color;
+      let x: InternalNode | null = null;
+      let xParent: InternalNode | null = null;
+
+      if (!z.left) {
+        x = z.right;
+        xParent = z.parent;
+        transplant(z, z.right);
+      } else if (!z.right) {
+        x = z.left;
+        xParent = z.parent;
+        transplant(z, z.left);
+      } else {
+        y = treeMin(z.right);
+        yOrigColor = y.color;
+        x = y.right;
+        if (y.parent === z) {
+          xParent = y;
+        } else {
+          xParent = y.parent;
+          transplant(y, y.right);
+          y.right = z.right;
+          if (y.right) y.right.parent = y;
+        }
+        transplant(z, y);
+        y.left = z.left;
+        if (y.left) y.left.parent = y;
+        y.color = z.color;
+      }
+
+      syncVisuals();
+      await wait(runId, speedRef.current * 0.7);
+
+      if (yOrigColor === 'BLACK') {
+        while (x !== rootRef.current && (!x || x.color === 'BLACK')) {
+          if (!xParent) break;
+          if (x === xParent.left) {
+            let w = xParent.right;
+            if (w && w.color === 'RED') {
+              w.color = 'BLACK';
+              xParent.color = 'RED';
+              setMessage(`Delete Fixup: Recolor sibling ${w.value} & Left-Rotate ${xParent.value}`);
+              leftRotate(xParent);
+              setStats(s => ({ ...s, rotations: s.rotations + 1, recolors: s.recolors + 2 }));
+              syncVisuals();
+              await wait(runId);
+              w = xParent.right;
+            }
+            if (!w) { x = xParent; xParent = x.parent; continue; }
+            const wlBlack = !w.left || w.left.color === 'BLACK';
+            const wrBlack = !w.right || w.right.color === 'BLACK';
+            if (wlBlack && wrBlack) {
+              w.color = 'RED';
+              setStats(s => ({ ...s, recolors: s.recolors + 1 }));
+              setMessage(`Delete Fixup: Sibling ${w.value} -> RED, move up`);
+              x = xParent;
+              xParent = x.parent;
+              syncVisuals();
+              await wait(runId);
+            } else {
+              if (wrBlack) {
+                if (w.left) w.left.color = 'BLACK';
+                w.color = 'RED';
+                rightRotate(w);
+                setStats(s => ({ ...s, rotations: s.rotations + 1, recolors: s.recolors + 2 }));
+                syncVisuals();
+                await wait(runId);
+                w = xParent.right!;
+              }
+              w.color = xParent.color;
+              xParent.color = 'BLACK';
+              if (w.right) w.right.color = 'BLACK';
+              leftRotate(xParent);
+              setStats(s => ({ ...s, rotations: s.rotations + 1, recolors: s.recolors + 2 }));
+              setMessage(`Delete Fixup: Left-Rotate ${xParent.value} & fix colors`);
+              syncVisuals();
+              await wait(runId);
+              x = rootRef.current;
+              break;
+            }
+          } else {
+            let w = xParent.left;
+            if (w && w.color === 'RED') {
+              w.color = 'BLACK';
+              xParent.color = 'RED';
+              rightRotate(xParent);
+              setStats(s => ({ ...s, rotations: s.rotations + 1, recolors: s.recolors + 2 }));
+              syncVisuals();
+              await wait(runId);
+              w = xParent.left;
+            }
+            if (!w) { x = xParent; xParent = x.parent; continue; }
+            const wlBlack = !w.left || w.left.color === 'BLACK';
+            const wrBlack = !w.right || w.right.color === 'BLACK';
+            if (wlBlack && wrBlack) {
+              w.color = 'RED';
+              setStats(s => ({ ...s, recolors: s.recolors + 1 }));
+              x = xParent;
+              xParent = x.parent;
+              syncVisuals();
+              await wait(runId);
+            } else {
+              if (wlBlack) {
+                if (w.right) w.right.color = 'BLACK';
+                w.color = 'RED';
+                leftRotate(w);
+                setStats(s => ({ ...s, rotations: s.rotations + 1, recolors: s.recolors + 2 }));
+                syncVisuals();
+                await wait(runId);
+                w = xParent.left!;
+              }
+              w.color = xParent.color;
+              xParent.color = 'BLACK';
+              if (w.left) w.left.color = 'BLACK';
+              rightRotate(xParent);
+              setStats(s => ({ ...s, rotations: s.rotations + 1, recolors: s.recolors + 2 }));
+              syncVisuals();
+              await wait(runId);
+              x = rootRef.current;
+              break;
+            }
+          }
+        }
+        if (x) x.color = 'BLACK';
+      }
+
+      if (rootRef.current) rootRef.current.color = 'BLACK';
+      setMessage(`Deleted ${value} cleanly.`);
+      play('success');
+    } catch (e) {}
+    checkingIdsRef.current.clear();
+    violatingIdRef.current = null;
+    setOperation('idle');
+    syncVisuals();
+  }, [operation, syncVisuals]);
+
   const reset = useCallback(() => {
     runIdRef.current++;
     rootRef.current = null;
@@ -409,6 +590,7 @@ export const useRedBlackTree = () => {
     setSpeed,
     insert,
     search,
+    remove,
     insertWorstCase,
     insertRandom,
     reset

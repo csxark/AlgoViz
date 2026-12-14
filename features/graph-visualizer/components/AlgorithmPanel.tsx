@@ -22,10 +22,12 @@ export const AlgorithmPanel: React.FC<AlgorithmPanelProps> = ({ step }) => {
           {step.structureType === 'queue'
             ? 'Queue (FIFO)'
             : step.structureType === 'stack'
-              ? 'Stack (LIFO)'
+              ? 'Stack / Active'
               : step.structureType === 'mst'
                 ? 'MST Edges'
-                : 'Distance Table'}
+                : step.structureType === 'order'
+                  ? 'Topological Order'
+                  : 'Distance Table'}
         </h3>
         <span className="text-xs text-primary-400">{step.structureState.length} items</span>
       </div>

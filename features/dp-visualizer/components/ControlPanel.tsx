@@ -1,6 +1,6 @@
 import React from 'react';
 import { Button } from '../../../shared/components/Button';
-import { Play, RotateCcw, FastForward } from 'lucide-react';
+import { Play, RotateCcw, FastForward, SkipBack } from 'lucide-react';
 import { DPProblemType } from '../types';
 
 interface ControlPanelProps {
@@ -10,6 +10,11 @@ interface ControlPanelProps {
   onInputChange: (key: string, val: any) => void;
   onStart: () => void;
   onReset: () => void;
+  hasHistory?: boolean;
+  historyIdx?: number;
+  totalHistory?: number;
+  onStepBackward?: () => void;
+  onStepForward?: () => void;
   isPlaying: boolean;
   message: string;
   result: string | null;
@@ -24,6 +29,11 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
   onInputChange,
   onStart,
   onReset,
+  hasHistory,
+  historyIdx = 0,
+  totalHistory = 0,
+  onStepBackward,
+  onStepForward,
   isPlaying,
   message,
   result,
@@ -130,10 +140,25 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
         <Button onClick={onStart} disabled={isPlaying} className="flex-1" size="sm">
           <Play className="w-3 h-3 mr-2" /> Start
         </Button>
+        {hasHistory && onStepBackward && onStepForward && (
+          <>
+            <Button onClick={onStepBackward} disabled={historyIdx <= 0} variant="outline" size="sm" title="Step Backward">
+              <SkipBack className="w-3 h-3" />
+            </Button>
+            <Button onClick={onStepForward} disabled={historyIdx >= totalHistory - 1} variant="outline" size="sm" title="Step Forward">
+              <FastForward className="w-3 h-3" />
+            </Button>
+          </>
+        )}
         <Button onClick={onReset} variant="outline" size="sm" className="text-red-400">
           <RotateCcw className="w-3 h-3" />
         </Button>
       </div>
+      {hasHistory && (
+        <div className="text-[10px] font-mono text-gray-400 text-right">
+          Review Step {historyIdx + 1} / {totalHistory}
+        </div>
+      )}
 
       {/* Status */}
       <div className="bg-black/30 rounded p-3 text-center min-h-[60px] flex items-center justify-center">

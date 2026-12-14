@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Button } from '../../../shared/components/Button';
-import { Search, RefreshCw, Shuffle, Sliders, ListPlus } from 'lucide-react';
+import { Search, RefreshCw, Shuffle, Sliders, ListPlus, Play, Pause, SkipBack, FastForward } from 'lucide-react';
 import { SearchAlgorithm } from '../types';
 
 interface ControlPanelProps {
@@ -11,6 +11,12 @@ interface ControlPanelProps {
   algorithm: SearchAlgorithm;
   onAlgorithmChange: (alg: SearchAlgorithm) => void;
   isRunning: boolean;
+  hasSteps: boolean;
+  currentStepIndex: number;
+  totalSteps: number;
+  onTogglePlayPause: () => void;
+  onStepForward: () => void;
+  onStepBackward: () => void;
   speed: number;
   onSpeedChange: (s: number) => void;
 }
@@ -31,6 +37,12 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
   algorithm,
   onAlgorithmChange,
   isRunning,
+  hasSteps,
+  currentStepIndex,
+  totalSteps,
+  onTogglePlayPause,
+  onStepForward,
+  onStepBackward,
   speed,
   onSpeedChange
 }) => {
@@ -123,7 +135,24 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
         </Button>
       </div>
 
-      <div className="pt-3 border-t border-brand-blue/20">
+      <div className="pt-3 border-t border-brand-blue/20 space-y-4">
+        {hasSteps && (
+          <div className="flex items-center justify-between gap-3 bg-brand-darkest px-4 py-2.5 rounded-xl border border-white/10">
+            <div className="flex items-center gap-2">
+              <button onClick={onStepBackward} disabled={currentStepIndex <= 0} className="p-1.5 rounded hover:bg-white/10 disabled:opacity-30">
+                <SkipBack className="w-4 h-4 text-brand-teal" />
+              </button>
+              <button onClick={onTogglePlayPause} className="p-2 rounded-full bg-brand-teal text-black hover:bg-white transition-colors">
+                {isRunning ? <Pause className="w-4 h-4 fill-current" /> : <Play className="w-4 h-4 fill-current" />}
+              </button>
+              <button onClick={onStepForward} disabled={currentStepIndex >= totalSteps - 1} className="p-1.5 rounded hover:bg-white/10 disabled:opacity-30">
+                <FastForward className="w-4 h-4 text-brand-teal" />
+              </button>
+            </div>
+            <span className="text-[11px] font-mono text-white/60">Step {currentStepIndex + 1} / {totalSteps}</span>
+          </div>
+        )}
+
         <div className="flex items-center gap-4">
           <div className="p-2 bg-brand-teal/10 rounded-lg">
             <Sliders className="w-4 h-4 text-brand-teal" />
@@ -137,7 +166,6 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
             value={speed}
             onChange={(e) => onSpeedChange(Number(e.target.value))}
             className="flex-1 h-1.5 bg-brand-blue/30 rounded-lg appearance-none cursor-pointer accent-brand-teal"
-            disabled={isRunning}
           />
           <span className="text-xs font-mono text-brand-teal w-12 text-right">{speed}ms</span>
         </div>

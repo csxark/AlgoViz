@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Search, ArrowRight, FileText, Home, X, Command, Sparkles } from 'lucide-react';
+import { Search, ArrowRight, FileText, Home, X, Command, Sparkles, Compass, LayoutGrid } from 'lucide-react';
 import { DATA_STRUCTURES } from '../constants';
 import { ViewType } from '../types';
 import { useSound } from '../context/SoundContext';
@@ -27,10 +27,24 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
     const base = [
       {
         id: 'landing' as ViewType,
-        title: 'Home / Protocol Directory',
-        subtitle: 'Return to the main landing page',
+        title: 'Home',
+        subtitle: 'Return to the AlgoViz landing page',
         icon: Home,
-        keywords: 'home landing index directory',
+        keywords: 'home landing index',
+      },
+      {
+        id: 'visualizers' as ViewType,
+        title: 'All Visualizers Hub',
+        subtitle: 'Browse all 23 interactive data structure & algorithm labs',
+        icon: LayoutGrid,
+        keywords: 'visualizers directory labs catalog all',
+      },
+      {
+        id: 'learning-paths' as ViewType,
+        title: 'Guided Learning Paths',
+        subtitle: 'Structured roadmaps with progress tracking',
+        icon: Compass,
+        keywords: 'learning paths roadmap curriculum progress track',
       },
       {
         id: 'documentation' as ViewType,

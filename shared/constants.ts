@@ -1,5 +1,5 @@
 
-import { Network, Link2, Layers, ListEnd, Share2, Hash, Triangle, Zap, Brain, Globe, Briefcase, Code2, Cpu, BarChart, GitMerge, BarChart3, Scale, Grid3x3, Split, Table2, Navigation, Hexagon, Search, FileText, GitBranch, Binary, Boxes, Workflow } from 'lucide-react';
+import { Network, Link2, Layers, ListEnd, Share2, Hash, Triangle, Zap, Brain, Globe, Briefcase, Code2, Cpu, BarChart, GitMerge, BarChart3, Scale, Grid3x3, Split, Table2, Navigation, Hexagon, Search, FileText, GitBranch, Binary, Boxes, Workflow, Gauge, PanelsLeftRight, Sparkles } from 'lucide-react';
 import { DataStructure, NavItem, ViewType } from './types';
 
 export const ANIMATION_CONFIG = {
@@ -70,6 +70,12 @@ export const DATA_STRUCTURES: DataStructure[] = [
     icon: Boxes
   },
   {
+    id: 'splay-tree',
+    title: 'Splay Tree',
+    description: 'Self-adjusting BST that splays recently accessed nodes to the root using zig, zag, zig-zig, and zig-zag rotations.',
+    icon: Sparkles
+  },
+  {
     id: 'fenwick-tree',
     title: 'Fenwick Tree (BIT)',
     description: 'Compute prefix sums and point updates in O(log n) using bitwise least-significant-bit index jumps.',
@@ -80,6 +86,18 @@ export const DATA_STRUCTURES: DataStructure[] = [
     title: 'Disjoint Set (DSU)',
     description: 'Visualize dynamic connectivity forests with Union by Rank and Path Compression in near O(1) time.',
     icon: Workflow
+  },
+  {
+    id: 'lru-cache',
+    title: 'LRU / LFU Cache',
+    description: 'Combine a Hash Map and Doubly Linked List for O(1) cache lookups, hits, misses, and evictions.',
+    icon: Gauge
+  },
+  {
+    id: 'sliding-window',
+    title: 'Sliding Window & Monotonic Stack',
+    description: 'Master subarray window expansion/shrinking and monotonic stack next-greater-element scans.',
+    icon: PanelsLeftRight
   },
   {
     id: 'sorting',
@@ -319,7 +337,62 @@ query(i):
 union(a, b):
   ra = find(a); rb = find(b)
   attach smaller rank tree under larger rank`
+  },
+  'splay-tree': {
+    concept: 'A Splay Tree is a self-adjusting BST where every access (search/insert) rotates the target node to the root via Zig, Zig-Zig, and Zig-Zag steps for amortized O(log n) performance.',
+    pseudocode: `splay(x):
+  while x.parent != null:
+    if x.parent.parent == null: zig(x)
+    elif sameSide(x, x.parent): zigZig(x)
+    else: zigZag(x)`
+  },
+  'lru-cache': {
+    concept: 'LRU Cache combines a Hash Map for O(1) key lookup with a Doubly Linked List ordered by recency so least-recently-used entries are evicted in O(1).',
+    pseudocode: `get(key):
+  if key not in map: return -1
+  moveToHead(map[key])
+  return map[key].val
+
+put(key, val):
+  if key in map: update & moveToHead
+  else:
+    if size == cap: evictTail()
+    insertAtHead(key, val)`
+  },
+  'sliding-window': {
+    concept: 'Sliding Window maintains a dynamic [left..right] range in O(n), while Monotonic Stack keeps indices in strictly increasing/decreasing order for next-greater queries.',
+    pseudocode: `for right from 0 to n-1:
+  add(arr[right])
+  while invalid():
+    remove(arr[left]); left++
+  best = max(best, right - left + 1)`
   }
+};
+
+export const VIEW_TO_PATTERN_MAP: Partial<Record<ViewType, string>> = {
+  'binary-search': 'binary-search-answer',
+  'linked-list': 'fast-slow',
+  'stack': 'monotonic-stack',
+  'queue': 'tree-bfs-dfs',
+  'hash-table': 'sliding-window',
+  'lru-cache': 'sliding-window',
+  'sliding-window': 'sliding-window',
+  'binary-tree': 'tree-bfs-dfs',
+  'avl-tree': 'tree-bfs-dfs',
+  'red-black-tree': 'tree-bfs-dfs',
+  'b-tree': 'tree-bfs-dfs',
+  'splay-tree': 'tree-bfs-dfs',
+  'heap': 'top-k-heaps',
+  'trie': 'backtracking',
+  'segment-tree': 'prefix-sum',
+  'fenwick-tree': 'prefix-sum',
+  'graph': 'topo-union-find',
+  'union-find': 'topo-union-find',
+  'sorting': 'merge-intervals',
+  'dp': 'dp-patterns',
+  'pathfinding': 'topo-union-find',
+  'matrix': 'prefix-sum',
+  'convex-hull': 'merge-intervals',
 };
 
 export const ALGORITHM_CONCEPTS: Record<string, { concept: string; pseudocode: string }> = {
@@ -444,6 +517,31 @@ for (u, v, w) in edges:
     union(u, v)
     add (u, v) to MST`
   },
+  'graph:bellman-ford': {
+    concept: 'Bellman-Ford relaxes every edge V-1 times to find shortest paths (supporting negative weights) and detects negative cycles.',
+    pseudocode: `dist[start] = 0
+repeat V - 1 times:
+  for (u, v, w) in edges:
+    if dist[u] + w < dist[v]:
+      dist[v] = dist[u] + w`
+  },
+  'graph:toposort': {
+    concept: 'Kahn’s Topological Sort orders a DAG by repeatedly removing nodes with in-degree 0 using a queue.',
+    pseudocode: `enqueue all nodes with indegree == 0
+while queue not empty:
+  u = queue.pop(); order.push(u)
+  for v in adj[u]:
+    if --indegree[v] == 0: queue.push(v)`
+  },
+  'graph:cycle': {
+    concept: 'Cycle Detection uses 3-color DFS (White/Gray/Black) on directed graphs and Union-Find on undirected graphs.',
+    pseudocode: `dfs(u):
+  color[u] = GRAY
+  for v in adj[u]:
+    if color[v] == GRAY: return CYCLE
+    if color[v] == WHITE: dfs(v)
+  color[u] = BLACK`
+  },
   'dp:lcs': CONCEPTS['dp'],
   'dp:knapsack': {
     concept: '0/1 Knapsack: Maximizes total value within capacity W where each item can be taken at most once.',
@@ -476,9 +574,10 @@ for a from 1 to amount:
 
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Home', view: 'landing' },
-  { label: 'Documentation', view: 'documentation' },
+  { label: 'Visualizers', view: 'visualizers' },
+  { label: 'Learning Paths', view: 'learning-paths' },
   { label: 'LeetCode Patterns', view: 'patterns' },
-  // { label: 'About', view: 'about' },
+  { label: 'Documentation', view: 'documentation' },
 ];
 
 export const FEATURES = [
@@ -514,7 +613,7 @@ export const TECH_STACK = [
 ];
 
 export const STATS = [
-  { value: '20+', label: 'Data Structures' },
+  { value: '23+', label: 'Data Structures & Labs' },
   { value: '12+', label: 'LeetCode Patterns' },
-  { value: '100%', label: 'Free & Open Source' },
+  { value: '4', label: 'Guided Learning Paths' },
 ];

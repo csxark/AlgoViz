@@ -197,6 +197,97 @@ export const useAVLTree = () => {
     setOperation('idle');
   }, [operation]);
 
+  const minValueNode = (node: AVLNode): AVLNode => {
+    let curr = node;
+    while (curr.left) curr = curr.left;
+    return curr;
+  };
+
+  const deleteNode = async (node: AVLNode | null, value: number, animate: boolean, isBST: boolean = false): Promise<AVLNode | null> => {
+    if (!node) {
+      if (animate && !isBST) {
+        setMessage(`${value} not found to delete.`);
+        play('error');
+      }
+      return null;
+    }
+
+    if (animate && !isBST) {
+      setActiveNodeIds(new Set([node.id]));
+      setMessage(`Deleting ${value}: checking ${node.value}`);
+      await wait(speedRef.current / 2);
+    }
+
+    if (value < node.value) {
+      node.left = await deleteNode(node.left, value, animate, isBST);
+    } else if (value > node.value) {
+      node.right = await deleteNode(node.right, value, animate, isBST);
+    } else {
+      if (animate && !isBST) {
+        setMessage(`Found ${value}. Removing...`);
+        play('delete');
+      }
+      if (!node.left || !node.right) {
+        return node.left || node.right;
+      }
+      const successor = minValueNode(node.right);
+      node.value = successor.value;
+      node.right = await deleteNode(node.right, successor.value, animate, isBST);
+    }
+
+    updateHeight(node);
+    if (isBST) return node;
+
+    const balance = getBalance(node);
+    if (balance > 1 && getBalance(node.left) >= 0) {
+      if (animate) { setImbalancedNodeId(node.id); setMessage(`Delete Rebalance (LL): Right Rotate ${node.value}`); play('error'); await wait(); }
+      const n = await rightRotate(node, animate);
+      if (animate) { setImbalancedNodeId(null); setPivotNodeId(null); }
+      return n;
+    }
+    if (balance > 1 && getBalance(node.left) < 0) {
+      if (animate) { setImbalancedNodeId(node.id); setMessage(`Delete Rebalance (LR): Dual Rotate ${node.value}`); play('error'); await wait(); }
+      node.left = await leftRotate(node.left!, animate);
+      const n = await rightRotate(node, animate);
+      if (animate) { setImbalancedNodeId(null); setPivotNodeId(null); }
+      return n;
+    }
+    if (balance < -1 && getBalance(node.right) <= 0) {
+      if (animate) { setImbalancedNodeId(node.id); setMessage(`Delete Rebalance (RR): Left Rotate ${node.value}`); play('error'); await wait(); }
+      const n = await leftRotate(node, animate);
+      if (animate) { setImbalancedNodeId(null); setPivotNodeId(null); }
+      return n;
+    }
+    if (balance < -1 && getBalance(node.right) > 0) {
+      if (animate) { setImbalancedNodeId(node.id); setMessage(`Delete Rebalance (RL): Dual Rotate ${node.value}`); play('error'); await wait(); }
+      node.right = await rightRotate(node.right!, animate);
+      const n = await leftRotate(node, animate);
+      if (animate) { setImbalancedNodeId(null); setPivotNodeId(null); }
+      return n;
+    }
+
+    return node;
+  };
+
+  const remove = useCallback(async (value: number) => {
+    if (operation !== 'idle' || !rootRef.current) return;
+    setOperation('deleting');
+    try {
+      if (bstRootRef.current) {
+        const nextBst = await deleteNode(JSON.parse(JSON.stringify(bstRootRef.current)), value, false, true);
+        bstRootRef.current = nextBst;
+        setBstRoot(nextBst);
+      }
+      const nextAvl = await deleteNode(JSON.parse(JSON.stringify(rootRef.current)), value, true, false);
+      rootRef.current = nextAvl;
+      setRoot(nextAvl);
+    } catch (e) {}
+    setActiveNodeIds(new Set());
+    setImbalancedNodeId(null);
+    setPivotNodeId(null);
+    setOperation('idle');
+  }, [operation]);
+
   const reset = useCallback(() => {
     rootRef.current = null;
     bstRootRef.current = null;
@@ -209,5 +300,5 @@ export const useAVLTree = () => {
     setMessage('Tree Cleared');
   }, []);
 
-  return { visualNodes, visualEdges, bstNodes, bstEdges, insert, search, insertWorstCase, insertRandom, reset, operation, message, comparisonStats, speed, setSpeed };
+  return { visualNodes, visualEdges, bstNodes, bstEdges, insert, search, remove, insertWorstCase, insertRandom, reset, operation, message, comparisonStats, speed, setSpeed };
 };

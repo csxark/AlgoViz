@@ -1576,5 +1576,231 @@ int unite(int* p, int* r, int a, int b) {
 }`
       }
     ]
+  },
+  'splay-tree': {
+    id: 'splay-tree',
+    title: 'Splay Tree',
+    theory: 'A Splay Tree is a self-adjusting Binary Search Tree with the property that recently accessed elements are quick to access again. Every search, insertion, or deletion performs Zig, Zig-Zig, or Zig-Zag rotations to bring the target node to the root, yielding O(log n) amortized complexity.',
+    operations: ['Splay (Zig / Zig-Zig / Zig-Zag)', 'Insert & Splay', 'Search & Splay', 'Delete & Join'],
+    complexity: { time: 'O(log n) Amortized', space: 'O(n)' },
+    snippets: [
+      {
+        language: 'python',
+        code: `def splay(root, key):
+    if not root or root.val == key:
+        return root
+    if key < root.val:
+        if not root.left: return root
+        if key < root.left.val:
+            root.left.left = splay(root.left.left, key)
+            root = right_rotate(root)
+        elif key > root.left.val:
+            root.left.right = splay(root.left.right, key)
+            if root.left.right: root.left = left_rotate(root.left)
+        return root if not root.left else right_rotate(root)
+    else:
+        if not root.right: return root
+        if key > root.right.val:
+            root.right.right = splay(root.right.right, key)
+            root = left_rotate(root)
+        elif key < root.right.val:
+            root.right.left = splay(root.right.left, key)
+            if root.right.left: root.right = right_rotate(root.right)
+        return root if not root.right else left_rotate(root)`
+      },
+      {
+        language: 'cpp',
+        code: `Node* splay(Node* root, int key) {
+    if (!root || root->val == key) return root;
+    if (key < root->val) {
+        if (!root->left) return root;
+        if (key < root->left->val) {
+            root->left->left = splay(root->left->left, key);
+            root = rightRotate(root);
+        } else if (key > root->left->val) {
+            root->left->right = splay(root->left->right, key);
+            if (root->left->right) root->left = leftRotate(root->left);
+        }
+        return !root->left ? root : rightRotate(root);
+    }
+    if (!root->right) return root;
+    if (key > root->right->val) {
+        root->right->right = splay(root->right->right, key);
+        root = leftRotate(root);
+    } else if (key < root->right->val) {
+        root->right->left = splay(root->right->left, key);
+        if (root->right->left) root->right = rightRotate(root->right);
+    }
+    return !root->right ? root : leftRotate(root);
+}`
+      },
+      {
+        language: 'java',
+        code: `Node splay(Node root, int key) {
+    if (root == null || root.val == key) return root;
+    if (key < root.val) {
+        if (root.left == null) return root;
+        if (key < root.left.val) {
+            root.left.left = splay(root.left.left, key);
+            root = rightRotate(root);
+        } else if (key > root.left.val) {
+            root.left.right = splay(root.left.right, key);
+            if (root.left.right != null) root.left = leftRotate(root.left);
+        }
+        return root.left == null ? root : rightRotate(root);
+    }
+    if (root.right == null) return root;
+    if (key > root.right.val) {
+        root.right.right = splay(root.right.right, key);
+        root = leftRotate(root);
+    } else if (key < root.right.val) {
+        root.right.left = splay(root.right.left, key);
+        if (root.right.left != null) root.right = rightRotate(root.right);
+    }
+    return root.right == null ? root : leftRotate(root);
+}`
+      },
+      {
+        language: 'c',
+        code: `// Splay steps:
+// Zig: single rotation when parent is root
+// Zig-Zig: rotate grandparent then parent (same side)
+// Zig-Zag: rotate parent then grandparent (opposite sides)`
+      }
+    ]
+  },
+  'lru-cache': {
+    id: 'lru-cache',
+    title: 'LRU / LFU Cache',
+    theory: 'An LRU Cache supports O(1) get and put operations by pairing a Hash Map (key -> node pointer) with a Doubly Linked List ordered from Most Recently Used (head) to Least Recently Used (tail). An LFU variant tracks access frequency to evict the least frequently used entry.',
+    operations: ['Get O(1)', 'Put O(1)', 'Move to MRU Head', 'Evict LRU / LFU Tail'],
+    complexity: { time: 'O(1) per op', space: 'O(capacity)' },
+    snippets: [
+      {
+        language: 'python',
+        code: `from collections import OrderedDict
+
+class LRUCache:
+    def __init__(self, capacity: int):
+        self.cap = capacity
+        self.cache = OrderedDict()
+
+    def get(self, key: int) -> int:
+        if key not in self.cache: return -1
+        self.cache.move_to_end(key)
+        return self.cache[key]
+
+    def put(self, key: int, value: int) -> None:
+        if key in self.cache: self.cache.move_to_end(key)
+        self.cache[key] = value
+        if len(self.cache) > self.cap:
+            self.cache.popitem(last=False)`
+      },
+      {
+        language: 'cpp',
+        code: `class LRUCache {
+    int cap;
+    list<pair<int,int>> dll;
+    unordered_map<int, list<pair<int,int>>::iterator> mp;
+public:
+    LRUCache(int capacity) : cap(capacity) {}
+    int get(int key) {
+        if (!mp.count(key)) return -1;
+        dll.splice(dll.begin(), dll, mp[key]);
+        return mp[key]->second;
+    }
+    void put(int key, int val) {
+        if (mp.count(key)) {
+            mp[key]->second = val;
+            dll.splice(dll.begin(), dll, mp[key]);
+            return;
+        }
+        if ((int)dll.size() == cap) {
+            mp.erase(dll.back().first);
+            dll.pop_back();
+        }
+        dll.emplace_front(key, val);
+        mp[key] = dll.begin();
+    }
+};`
+      },
+      {
+        language: 'java',
+        code: `class LRUCache extends LinkedHashMap<Integer, Integer> {
+    private final int cap;
+    public LRUCache(int capacity) {
+        super(capacity, 0.75f, true);
+        this.cap = capacity;
+    }
+    public int get(int key) { return super.getOrDefault(key, -1); }
+    protected boolean removeEldestEntry(Map.Entry<Integer, Integer> eldest) {
+        return size() > cap;
+    }
+}`
+      },
+      {
+        language: 'c',
+        code: `// Hash Map maps key -> DoublyLinkedList Node*
+// On get/put hit: unlink node and move to head
+// On put miss when full: remove tail node & delete its key from map`
+      }
+    ]
+  },
+  'sliding-window': {
+    id: 'sliding-window',
+    title: 'Sliding Window & Monotonic Stack',
+    theory: 'Sliding Window maintains a contiguous subarray [left..right] in O(n) time by expanding right and shrinking left only as needed. Monotonic Stack keeps indices in strictly increasing or decreasing order to resolve Next Greater / Smaller Element problems in linear time.',
+    operations: ['Variable Window', 'Fixed Window', 'Monotonic Stack NGE', 'Two Pointers'],
+    complexity: { time: 'O(n)', space: 'O(n)' },
+    snippets: [
+      {
+        language: 'python',
+        code: `def max_subarray_len_at_most_k(nums, k):
+    left = curr = best = 0
+    for right, x in enumerate(nums):
+        curr += x
+        while curr > k:
+            curr -= nums[left]
+            left += 1
+        best = max(best, right - left + 1)
+    return best`
+      },
+      {
+        language: 'cpp',
+        code: `int maxLenAtMostK(vector<int>& nums, int k) {
+    int left = 0, curr = 0, best = 0;
+    for (int right = 0; right < (int)nums.size(); right++) {
+        curr += nums[right];
+        while (curr > k) curr -= nums[left++];
+        best = max(best, right - left + 1);
+    }
+    return best;
+}`
+      },
+      {
+        language: 'java',
+        code: `public int maxLenAtMostK(int[] nums, int k) {
+    int left = 0, curr = 0, best = 0;
+    for (int right = 0; right < nums.length; right++) {
+        curr += nums[right];
+        while (curr > k) curr -= nums[left++];
+        best = Math.max(best, right - left + 1);
+    }
+    return best;
+}`
+      },
+      {
+        language: 'c',
+        code: `int maxLenAtMostK(int* nums, int n, int k) {
+    int left = 0, curr = 0, best = 0;
+    for (int right = 0; right < n; right++) {
+        curr += nums[right];
+        while (curr > k) curr -= nums[left++];
+        if (right - left + 1 > best) best = right - left + 1;
+    }
+    return best;
+}`
+      }
+    ]
   }
 };

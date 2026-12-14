@@ -55,6 +55,17 @@ export const LinkedListVisualizer: React.FC<LinkedListVisualizerProps> = ({ onBa
 
   const displayNodes = getOrderedNodes(currentStep.state.nodes, currentStep.state.headId);
   const isBusy = isPlaying;
+  const activePseudoLine = currentStep.message.includes('Reverse pointer')
+    ? 4
+    : currentStep.message.includes('Save next')
+      ? 3
+      : currentStep.message.includes('Shift pointers')
+        ? 5
+        : currentStep.message.includes('Update Head')
+          ? 7
+          : currentStep.message.includes('Initialize')
+            ? 1
+            : undefined;
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-[#FEFCFB] flex flex-col">
@@ -176,6 +187,7 @@ export const LinkedListVisualizer: React.FC<LinkedListVisualizerProps> = ({ onBa
           title="Linked List"
           concept={conceptData.concept}
           pseudocode={conceptData.pseudocode}
+          activeLine={activePseudoLine}
         />
         
         {/* <ChatPanel 

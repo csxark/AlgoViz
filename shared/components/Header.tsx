@@ -1,7 +1,7 @@
 
 import React, { useState } from 'react';
 import { Layers, Menu, X, Volume2, VolumeX, Search } from 'lucide-react';
-import { NAV_ITEMS } from '../constants';
+import { NAV_ITEMS, DATA_STRUCTURES } from '../constants';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSound } from '../context/SoundContext';
 import { useNavigation } from '../context/NavigationContext';
@@ -10,6 +10,8 @@ import { ViewType } from '../types';
 interface HeaderProps {
   onNavigate?: (view: ViewType) => void;
 }
+
+const VISUALIZER_IDS = new Set(DATA_STRUCTURES.map(d => d.id));
 
 export const Header: React.FC<HeaderProps> = ({ onNavigate }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -20,6 +22,11 @@ export const Header: React.FC<HeaderProps> = ({ onNavigate }) => {
     const targetNav = onNavigate || navigate;
     targetNav(view);
     setIsMenuOpen(false);
+  };
+
+  const isNavActive = (view: ViewType) => {
+    if (view === 'visualizers' && VISUALIZER_IDS.has(currentView)) return true;
+    return currentView === view;
   };
 
   return (
@@ -44,21 +51,24 @@ export const Header: React.FC<HeaderProps> = ({ onNavigate }) => {
 
           <div className="flex items-center space-x-6">
             {/* Desktop Navigation */}
-            <nav className="hidden md:flex items-center space-x-8">
-              {NAV_ITEMS.map((item) => (
-                <button
-                  key={item.label}
-                  onClick={() => handleNavClick(item.view)}
-                  className={`text-[10px] font-black uppercase tracking-widest transition-all relative group ${
-                    currentView === item.view ? 'text-[#00f5ff]' : 'text-[#00f5ff]/70 hover:text-[#00f5ff]'
-                  }`}
-                >
-                  {item.label}
-                  <span className={`absolute -bottom-1 left-0 h-0.5 bg-[#00f5ff] transition-all ${
-                    currentView === item.view ? 'w-full' : 'w-0 group-hover:w-full'
-                  }`} />
-                </button>
-              ))}
+            <nav className="hidden lg:flex items-center space-x-6">
+              {NAV_ITEMS.map((item) => {
+                const active = isNavActive(item.view);
+                return (
+                  <button
+                    key={item.label}
+                    onClick={() => handleNavClick(item.view)}
+                    className={`text-[10px] font-black uppercase tracking-widest transition-all relative group whitespace-nowrap ${
+                      active ? 'text-[#00f5ff]' : 'text-[#00f5ff]/70 hover:text-[#00f5ff]'
+                    }`}
+                  >
+                    {item.label}
+                    <span className={`absolute -bottom-1 left-0 h-0.5 bg-[#00f5ff] transition-all ${
+                      active ? 'w-full' : 'w-0 group-hover:w-full'
+                    }`} />
+                  </button>
+                );
+              })}
             </nav>
 
             <div className="flex items-center space-x-2 border-l border-white/10 pl-4 sm:pl-6">
@@ -84,7 +94,7 @@ export const Header: React.FC<HeaderProps> = ({ onNavigate }) => {
                 {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
               </button>
 
-              <div className="md:hidden">
+              <div className="lg:hidden">
                 <button 
                   onClick={() => setIsMenuOpen(!isMenuOpen)}
                   className="p-2 text-white rounded-xl hover:bg-white/5"
@@ -104,18 +114,23 @@ export const Header: React.FC<HeaderProps> = ({ onNavigate }) => {
             initial={{ opacity: 0, y: -20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
-            className="md:hidden mt-2 max-w-7xl mx-auto px-4"
+            className="lg:hidden mt-2 max-w-7xl mx-auto px-4"
           >
             <div className="glass-card rounded-2xl p-4 space-y-2 border-white/5 bg-black/90 backdrop-blur-2xl shadow-2xl">
-              {NAV_ITEMS.map((item) => (
-                <button
-                  key={item.label}
-                  onClick={() => handleNavClick(item.view)}
-                  className="block w-full text-left px-4 py-3 rounded-xl text-white/70 hover:text-[#00f5ff] hover:bg-[#00f5ff]/5 transition-all text-xs font-black uppercase tracking-widest"
-                >
-                  {item.label}
-                </button>
-              ))}
+              {NAV_ITEMS.map((item) => {
+                const active = isNavActive(item.view);
+                return (
+                  <button
+                    key={item.label}
+                    onClick={() => handleNavClick(item.view)}
+                    className={`block w-full text-left px-4 py-3 rounded-xl transition-all text-xs font-black uppercase tracking-widest ${
+                      active ? 'text-[#00f5ff] bg-[#00f5ff]/10' : 'text-white/70 hover:text-[#00f5ff] hover:bg-[#00f5ff]/5'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
             </div>
           </motion.div>
         )}

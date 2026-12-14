@@ -320,6 +320,108 @@ export const useTrie = () => {
     } catch (e) {}
   }, [operation, wait, play]);
 
+  const deleteWord = useCallback(async (word: string) => {
+    if (operation !== 'idle') return;
+    const cleanWord = word.toLowerCase().replace(/[^a-z]/g, '');
+    if (!cleanWord) return;
+
+    try {
+      setOperation('searching');
+      setMessage(`Deleting "${cleanWord}" from Trie...`);
+      setActiveNodeIds(new Set([ROOT_ID]));
+      setFoundNodeIds(new Set());
+
+      const clone = JSON.parse(JSON.stringify(rootRef.current)) as TrieNode;
+      let removed = false;
+
+      const dfsDelete = async (node: TrieNode, depth: number): Promise<boolean> => {
+        setActiveNodeIds(prev => new Set([...prev, node.id]));
+        await wait();
+
+        if (depth === cleanWord.length) {
+          if (!node.isEndOfWord) return false;
+          node.isEndOfWord = false;
+          removed = true;
+          return Object.keys(node.children).length === 0;
+        }
+
+        const ch = cleanWord[depth];
+        if (!node.children[ch]) return false;
+
+        const shouldPruneChild = await dfsDelete(node.children[ch], depth + 1);
+        if (shouldPruneChild) {
+          delete node.children[ch];
+        }
+        return !node.isEndOfWord && Object.keys(node.children).length === 0;
+      };
+
+      await dfsDelete(clone, 0);
+      if (removed) {
+        setRoot(clone);
+        setMessage(`Deleted "${cleanWord}" and pruned unused branches.`);
+        play('delete');
+      } else {
+        setMessage(`Word "${cleanWord}" not found in Trie.`);
+        play('error');
+      }
+      await wait();
+      setActiveNodeIds(new Set());
+      setOperation('idle');
+    } catch (e) {}
+  }, [operation, wait, play]);
+
+  const wildcardSearch = useCallback(async (pattern: string) => {
+    if (operation !== 'idle') return;
+    const cleanPat = pattern.toLowerCase().replace(/[^a-z.]/g, '');
+    if (!cleanPat) return;
+
+    try {
+      setOperation('autocomplete');
+      setMessage(`Wildcard search for "${cleanPat}" ('.' matches any char)...`);
+      setActiveNodeIds(new Set([ROOT_ID]));
+      setFoundNodeIds(new Set());
+
+      const matches: string[] = [];
+      const foundIds = new Set<string>();
+
+      const dfs = async (node: TrieNode, idx: number, built: string) => {
+        setActiveNodeIds(prev => new Set([...prev, node.id]));
+        await wait();
+
+        if (idx === cleanPat.length) {
+          if (node.isEndOfWord) {
+            matches.push(built);
+            foundIds.add(node.id);
+          }
+          return;
+        }
+
+        const ch = cleanPat[idx];
+        if (ch === '.') {
+          for (const key of Object.keys(node.children).sort()) {
+            await dfs(node.children[key], idx + 1, built + key);
+          }
+        } else if (node.children[ch]) {
+          await dfs(node.children[ch], idx + 1, built + ch);
+        }
+      };
+
+      await dfs(rootRef.current, 0, '');
+      setFoundNodeIds(foundIds);
+      if (matches.length > 0) {
+        setMessage(`Wildcard "${cleanPat}" matched: ${matches.join(', ')}`);
+        play('success');
+      } else {
+        setMessage(`No words match "${cleanPat}".`);
+        play('error');
+      }
+      await sleep(1800);
+      setActiveNodeIds(new Set());
+      setFoundNodeIds(new Set());
+      setOperation('idle');
+    } catch (e) {}
+  }, [operation, wait, play]);
+
   const reset = useCallback(() => {
     setRoot({
       id: ROOT_ID,
@@ -367,6 +469,8 @@ export const useTrie = () => {
     insert,
     search,
     startsWith,
+    deleteWord,
+    wildcardSearch,
     reset,
     buildTree,
     speed,

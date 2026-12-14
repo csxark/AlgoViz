@@ -333,6 +333,124 @@ export const useBTree = () => {
     syncVisuals();
   }, [operation, syncVisuals]);
 
+  const remove = useCallback(async (key: number) => {
+    if (operation !== 'idle' || !rootRef.current) return;
+    const runId = ++runIdRef.current;
+    setOperation('inserting');
+
+    const mergeChildren = async (node: BTreeNode, idx: number) => {
+      const child = node.children[idx];
+      const sibling = node.children[idx + 1];
+      splittingIdRef.current = node.id;
+      setMessage(`Merging [${child.keys.join(',')}] + ${node.keys[idx]} + [${sibling.keys.join(',')}]`);
+      play('pop');
+      syncVisuals();
+      await wait(runId, speedRef.current * 0.7);
+
+      child.keys.push(node.keys[idx], ...sibling.keys);
+      if (!child.leaf) child.children.push(...sibling.children);
+      node.keys.splice(idx, 1);
+      node.children.splice(idx + 1, 1);
+      splittingIdRef.current = null;
+      syncVisuals();
+    };
+
+    const fillChild = async (node: BTreeNode, idx: number) => {
+      if (idx > 0 && node.children[idx - 1].keys.length >= MIN_DEGREE) {
+        const child = node.children[idx];
+        const sibling = node.children[idx - 1];
+        child.keys.unshift(node.keys[idx - 1]);
+        if (!child.leaf) child.children.unshift(sibling.children.pop()!);
+        node.keys[idx - 1] = sibling.keys.pop()!;
+        setMessage(`Borrowed key from left sibling into [${child.keys.join(',')}]`);
+        play('pop');
+        syncVisuals();
+        await wait(runId, speedRef.current * 0.6);
+      } else if (idx < node.keys.length && node.children[idx + 1].keys.length >= MIN_DEGREE) {
+        const child = node.children[idx];
+        const sibling = node.children[idx + 1];
+        child.keys.push(node.keys[idx]);
+        if (!child.leaf) child.children.push(sibling.children.shift()!);
+        node.keys[idx] = sibling.keys.shift()!;
+        setMessage(`Borrowed key from right sibling into [${child.keys.join(',')}]`);
+        play('pop');
+        syncVisuals();
+        await wait(runId, speedRef.current * 0.6);
+      } else {
+        await mergeChildren(node, idx < node.keys.length ? idx : idx - 1);
+      }
+    };
+
+    const removeFromNode = async (node: BTreeNode, k: number): Promise<void> => {
+      checkingIdRef.current = node.id;
+      syncVisuals();
+      await wait(runId, speedRef.current * 0.5);
+
+      let idx = 0;
+      while (idx < node.keys.length && node.keys[idx] < k) idx++;
+
+      if (idx < node.keys.length && node.keys[idx] === k) {
+        if (node.leaf) {
+          node.keys.splice(idx, 1);
+          setMessage(`Removed ${k} from leaf.`);
+          play('delete');
+          syncVisuals();
+          await wait(runId, speedRef.current * 0.6);
+        } else if (node.children[idx].keys.length >= MIN_DEGREE) {
+          let cur = node.children[idx];
+          while (!cur.leaf) cur = cur.children[cur.children.length - 1];
+          const pred = cur.keys[cur.keys.length - 1];
+          node.keys[idx] = pred;
+          await removeFromNode(node.children[idx], pred);
+        } else if (node.children[idx + 1].keys.length >= MIN_DEGREE) {
+          let cur = node.children[idx + 1];
+          while (!cur.leaf) cur = cur.children[0];
+          const succ = cur.keys[0];
+          node.keys[idx] = succ;
+          await removeFromNode(node.children[idx + 1], succ);
+        } else {
+          await mergeChildren(node, idx);
+          await removeFromNode(node.children[idx], k);
+        }
+      } else {
+        if (node.leaf) {
+          setMessage(`${k} not found in B-Tree.`);
+          play('error');
+          return;
+        }
+        const flag = idx === node.keys.length;
+        if (node.children[idx].keys.length < MIN_DEGREE) {
+          await fillChild(node, idx);
+        }
+        if (flag && idx > node.keys.length) {
+          await removeFromNode(node.children[idx - 1], k);
+        } else {
+          await removeFromNode(node.children[idx], k);
+        }
+      }
+    };
+
+    try {
+      if (!containsKey(rootRef.current, key)) {
+        setMessage(`${key} not found in B-Tree.`);
+        play('error');
+      } else {
+        await removeFromNode(rootRef.current, key);
+        if (rootRef.current && rootRef.current.keys.length === 0) {
+          rootRef.current = rootRef.current.leaf ? null : rootRef.current.children[0];
+        }
+        setMessage(`Deleted ${key} cleanly.`);
+        play('success');
+      }
+    } catch (e) {}
+
+    checkingIdRef.current = null;
+    splittingIdRef.current = null;
+    foundIdRef.current = null;
+    setOperation('idle');
+    syncVisuals();
+  }, [operation, syncVisuals]);
+
   const reset = useCallback(() => {
     runIdRef.current++;
     rootRef.current = null;
@@ -356,6 +474,7 @@ export const useBTree = () => {
     setSpeed,
     insert,
     search,
+    remove,
     insertDemo,
     insertRandom,
     reset

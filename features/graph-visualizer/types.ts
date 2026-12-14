@@ -29,9 +29,9 @@ export type StructureState = string[] | DijkstraTableItem[];
 export interface AlgorithmStep {
   graphState: GraphState; // Snapshot of nodes/edges states
   structureState: StructureState; // Queue for BFS, Stack for DFS, PriorityQueue/MST for Dijkstra/Prim/Kruskal
-  structureType: 'queue' | 'stack' | 'table' | 'mst';
+  structureType: 'queue' | 'stack' | 'table' | 'mst' | 'order';
   message: string;
   currentEdgeId?: string | null;
 }
 
-export type AlgorithmType = 'bfs' | 'dfs' | 'dijkstra' | 'prim' | 'kruskal';
+export type AlgorithmType = 'bfs' | 'dfs' | 'dijkstra' | 'bellman-ford' | 'toposort' | 'cycle' | 'prim' | 'kruskal';

@@ -42,6 +42,14 @@ export const SortingVisualizer: React.FC<SortingVisualizerProps> = ({ onBack }) 
   const { playTone, playCompletion } = useSortingAudio();
   const conceptData = ALGORITHM_CONCEPTS[`sorting:${selectedAlg}`] || CONCEPTS['sorting'];
   const maxValue = Math.max(...initialArray, 100);
+  const currentSortStep = steps[currentStepIndex];
+  const activePseudoLine = currentSortStep
+    ? currentSortStep.swapping.length > 0
+      ? 3
+      : currentSortStep.comparing.length > 0
+        ? 2
+        : 0
+    : undefined;
 
   useEffect(() => { generateArray('random'); }, []);
 
@@ -110,7 +118,7 @@ export const SortingVisualizer: React.FC<SortingVisualizerProps> = ({ onBack }) 
       <Header />
       <MobileLandscapeAlert />
 
-      <div className="flex-1 flex flex-col lg:flex-row pt-16 lg:h-screen lg:overflow-hidden">
+      <div className="flex-1 flex flex-col lg:flex-row pt-24 lg:h-screen lg:overflow-hidden">
         <main className="flex-1 flex flex-col relative min-h-[calc(100vh-4rem)] lg:min-h-0 lg:h-auto overflow-y-auto lg:overflow-hidden">
           
           <div className="p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between border-b border-gray-800 bg-gray-900/50 backdrop-blur gap-4 shrink-0 z-10">
@@ -170,7 +178,7 @@ export const SortingVisualizer: React.FC<SortingVisualizerProps> = ({ onBack }) 
           </div>
         </main>
 
-        <ConceptWindow isOpen={isConceptOpen} onClose={() => setIsConceptOpen(false)} title="Sorting" concept={conceptData.concept} pseudocode={conceptData.pseudocode} />
+        <ConceptWindow isOpen={isConceptOpen} onClose={() => setIsConceptOpen(false)} title="Sorting" concept={conceptData.concept} pseudocode={conceptData.pseudocode} activeLine={activePseudoLine} />
         {/* <ChatPanel context="Sorting Algorithms complexity O(n log n)." /> */}
       </div>
     </div>

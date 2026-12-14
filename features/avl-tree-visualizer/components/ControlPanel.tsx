@@ -6,6 +6,7 @@ import { AVLOperation } from '../types';
 interface ControlPanelProps {
   onInsert: (val: number) => void;
   onSearch: (val: number) => void;
+  onDelete: (val: number) => void;
   onReset: () => void;
   onWorstCase: () => void;
   onRandom: () => void;
@@ -15,6 +16,7 @@ interface ControlPanelProps {
 export const ControlPanel: React.FC<ControlPanelProps> = ({
   onInsert,
   onSearch,
+  onDelete,
   onReset,
   onWorstCase,
   onRandom,
@@ -56,6 +58,15 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
           </Button>
           <Button onClick={handleSearch} disabled={isBusy || !input} variant="secondary" size="sm">
             <Search className="w-4 h-4 mr-1" /> Find
+          </Button>
+          <Button
+            onClick={() => { const v = parseInt(input); if (!isNaN(v)) { onDelete(v); setInput(''); } }}
+            disabled={isBusy || !input}
+            variant="outline"
+            size="sm"
+            className="text-orange-400 border-orange-500/30"
+          >
+            Del
           </Button>
         </div>
         

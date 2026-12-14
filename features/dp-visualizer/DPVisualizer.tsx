@@ -23,6 +23,11 @@ export const DPVisualizer: React.FC<DPVisualizerProps> = ({ onBack }) => {
     playback,
     problem,
     inputs,
+    hasHistory,
+    historyIdx,
+    totalHistory,
+    stepBackward,
+    stepForward,
     setProblem,
     setInputs,
     setPlayback,
@@ -87,6 +92,11 @@ export const DPVisualizer: React.FC<DPVisualizerProps> = ({ onBack }) => {
                 onInputChange={(k, v) => setInputs((prev: any) => ({...prev, [k]: v}))}
                 onStart={startVisualization}
                 onReset={reset}
+                hasHistory={hasHistory}
+                historyIdx={historyIdx}
+                totalHistory={totalHistory}
+                onStepBackward={stepBackward}
+                onStepForward={stepForward}
                 isPlaying={playback.isPlaying}
                 message={dpState.message}
                 result={dpState.result}

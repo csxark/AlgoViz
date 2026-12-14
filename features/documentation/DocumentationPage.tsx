@@ -1,6 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
+import { PrismLight as SyntaxHighlighter } from 'react-syntax-highlighter';
+import cLang from 'react-syntax-highlighter/dist/esm/languages/prism/c';
+import cppLang from 'react-syntax-highlighter/dist/esm/languages/prism/cpp';
+import javaLang from 'react-syntax-highlighter/dist/esm/languages/prism/java';
+import pythonLang from 'react-syntax-highlighter/dist/esm/languages/prism/python';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import { Header } from '../../shared/components/Header';
 import { ViewType } from '../../shared/types';
@@ -8,6 +12,12 @@ import { DATA_STRUCTURES } from '../../shared/constants';
 import { DOC_DB, DocContent, Language } from './data';
 import { LEETCODE_PATTERNS } from './patternsData';
 import { Button } from '../../shared/components/Button';
+import { useNavigation } from '../../shared/context/NavigationContext';
+
+SyntaxHighlighter.registerLanguage('c', cLang);
+SyntaxHighlighter.registerLanguage('cpp', cppLang);
+SyntaxHighlighter.registerLanguage('java', javaLang);
+SyntaxHighlighter.registerLanguage('python', pythonLang);
 import {
   Terminal,
   Search,
@@ -43,6 +53,7 @@ interface DocumentationPageProps {
 }
 
 export const DocumentationPage: React.FC<DocumentationPageProps> = ({ onNavigate, initialSection = 'ds' }) => {
+  const { routeParamId, navigate } = useNavigation();
   const [section, setSection] = useState<'ds' | 'patterns'>(initialSection);
   const [selectedId, setSelectedId] = useState<ViewType>('binary-search');
   const [selectedPatternId, setSelectedPatternId] = useState<string>(LEETCODE_PATTERNS[0].id);
@@ -54,6 +65,17 @@ export const DocumentationPage: React.FC<DocumentationPageProps> = ({ onNavigate
   useEffect(() => {
     setSection(initialSection);
   }, [initialSection]);
+
+  useEffect(() => {
+    if (!routeParamId) return;
+    if (initialSection === 'patterns') {
+      if (LEETCODE_PATTERNS.some(p => p.id === routeParamId)) {
+        setSelectedPatternId(routeParamId);
+      }
+    } else if (DATA_STRUCTURES.some(d => d.id === routeParamId)) {
+      setSelectedId(routeParamId as ViewType);
+    }
+  }, [routeParamId, initialSection]);
 
   const currentDoc = getDocContent(selectedId);
   const currentPattern = LEETCODE_PATTERNS.find(p => p.id === selectedPatternId) || LEETCODE_PATTERNS[0];
@@ -197,9 +219,14 @@ export const DocumentationPage: React.FC<DocumentationPageProps> = ({ onNavigate
                   <h1 className="text-4xl lg:text-7xl font-black uppercase tracking-tighter leading-none">
                     {currentDoc.title}
                   </h1>
-                  <Button size="sm" variant="primary" onClick={() => onNavigate(selectedId)}>
-                    Initialize Lab <ArrowRight className="ml-2 w-4 h-4" />
-                  </Button>
+                  <div className="flex flex-wrap gap-3 shrink-0">
+                    <Button size="sm" variant="primary" onClick={() => onNavigate(selectedId)}>
+                      Initialize Lab <ArrowRight className="ml-2 w-4 h-4" />
+                    </Button>
+                    <Button size="sm" variant="outline" onClick={() => navigate('learning-paths')}>
+                      Learning Paths
+                    </Button>
+                  </div>
                 </div>
               </header>
 
@@ -279,7 +306,7 @@ export const DocumentationPage: React.FC<DocumentationPageProps> = ({ onNavigate
 
                     <div className="text-xs lg:text-sm leading-relaxed overflow-x-auto custom-scrollbar">
                       <SyntaxHighlighter
-                        language={activeLang === 'c' ? 'cpp' : activeLang}
+                        language={activeLang}
                         style={vscDarkPlus}
                         customStyle={{
                           background: 'transparent',
@@ -427,7 +454,7 @@ export const DocumentationPage: React.FC<DocumentationPageProps> = ({ onNavigate
 
                     <div className="text-xs lg:text-sm leading-relaxed overflow-x-auto custom-scrollbar">
                       <SyntaxHighlighter
-                        language={activeLang === 'c' ? 'cpp' : activeLang}
+                        language={activeLang}
                         style={vscDarkPlus}
                         customStyle={{
                           background: 'transparent',

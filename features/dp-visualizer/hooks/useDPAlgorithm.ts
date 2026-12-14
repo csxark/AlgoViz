@@ -33,6 +33,9 @@ export const useDPAlgorithm = () => {
   });
 
   const [playback, setPlayback] = useState({ isPlaying: false, speed: 1 });
+  const [history, setHistory] = useState<DPState[]>([]);
+  const [historyIdx, setHistoryIdx] = useState(0);
+  const timerRef = useRef<number | null>(null);
   const speedRef = useRef(playback.speed);
   speedRef.current = playback.speed;
   const isMounted = useRef(true);
@@ -44,6 +47,7 @@ export const useDPAlgorithm = () => {
     return () => {
       isMounted.current = false;
       runIdRef.current++;
+      if (timerRef.current) clearInterval(timerRef.current);
     };
   }, []);
 
@@ -417,6 +421,9 @@ export const useDPAlgorithm = () => {
 
   const startVisualization = async () => {
     if (playback.isPlaying) return;
+    if (timerRef.current) clearInterval(timerRef.current);
+    setHistory([]);
+    setHistoryIdx(0);
     const runId = ++runIdRef.current;
     setPlayback(p => ({ ...p, isPlaying: true }));
     try {
@@ -434,9 +441,41 @@ export const useDPAlgorithm = () => {
     } catch (e) {}
   };
 
+  // Capture each dpState snapshot as it updates during execution
+  useEffect(() => {
+    if (dpState.grid.length > 0 && playback.isPlaying) {
+      setHistory(prev => {
+        const next = [...prev, dpState];
+        setHistoryIdx(next.length - 1);
+        return next;
+      });
+    }
+  }, [dpState, playback.isPlaying]);
+
+  const stepBackward = () => {
+    if (playback.isPlaying || history.length === 0) return;
+    setHistoryIdx(prev => {
+      const next = Math.max(0, prev - 1);
+      if (history[next]) setDpState(history[next]);
+      return next;
+    });
+  };
+
+  const stepForward = () => {
+    if (playback.isPlaying || history.length === 0) return;
+    setHistoryIdx(prev => {
+      const next = Math.min(history.length - 1, prev + 1);
+      if (history[next]) setDpState(history[next]);
+      return next;
+    });
+  };
+
   const reset = () => {
     runIdRef.current++;
+    if (timerRef.current) clearInterval(timerRef.current);
     setPlayback(p => ({ ...p, isPlaying: false }));
+    setHistory([]);
+    setHistoryIdx(0);
     setDpState(prev => ({ ...prev, grid: [], message: 'Reset', result: null, activeCell: null }));
   };
 
@@ -445,6 +484,11 @@ export const useDPAlgorithm = () => {
     playback,
     problem,
     inputs,
+    hasHistory: history.length > 1 && !playback.isPlaying,
+    historyIdx,
+    totalHistory: history.length,
+    stepBackward,
+    stepForward,
     setProblem: (p: DPProblemType) => { setProblem(p); reset(); },
     setInputs,
     setPlayback,

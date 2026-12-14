@@ -24,6 +24,7 @@ export const RedBlackTreeVisualizer: React.FC<RedBlackTreeVisualizerProps> = ({ 
     setSpeed,
     insert,
     search,
+    remove,
     insertWorstCase,
     insertRandom,
     reset
@@ -105,6 +106,15 @@ export const RedBlackTreeVisualizer: React.FC<RedBlackTreeVisualizerProps> = ({ 
                       </Button>
                       <Button onClick={handleSearch} disabled={isBusy || !input} variant="secondary" size="sm">
                         <Search className="w-4 h-4 mr-1" /> Find
+                      </Button>
+                      <Button
+                        onClick={() => { const v = parseInt(input, 10); if (!isNaN(v)) { remove(v); setInput(''); } }}
+                        disabled={isBusy || !input}
+                        variant="outline"
+                        size="sm"
+                        className="text-orange-400 border-orange-500/30"
+                      >
+                        Del
                       </Button>
                     </div>
                     <Button onClick={reset} disabled={isBusy} variant="outline" size="sm" className="text-red-400">

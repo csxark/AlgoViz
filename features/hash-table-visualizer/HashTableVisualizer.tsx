@@ -46,6 +46,13 @@ export const HashTableVisualizer: React.FC<HashTableVisualizerProps> = ({ onBack
 
   const [isConceptOpen, setIsConceptOpen] = useState(false);
   const conceptData = CONCEPTS['hash-table'];
+  const activePseudoLine = collisionIndex !== null
+    ? 4
+    : activeBucketIndex !== null
+      ? (message.includes('Inserted') || message.includes('Found') ? 5 : 2)
+      : message.includes('Computing Hash')
+        ? 1
+        : undefined;
 
   // Enhanced Collision Demo
   const runCollisionDemo = async () => {
@@ -79,7 +86,7 @@ export const HashTableVisualizer: React.FC<HashTableVisualizerProps> = ({ onBack
     <div className="min-h-screen bg-gray-900 text-gray-100 flex flex-col">
       <Header />
       
-      <div className="flex-1 flex flex-col lg:flex-row pt-16 lg:h-screen lg:overflow-hidden">
+      <div className="flex-1 flex flex-col lg:flex-row pt-24 lg:h-screen lg:overflow-hidden">
         
         {/* Main Area */}
         <main className="flex-1 flex flex-col relative min-h-[calc(100vh-4rem)] lg:min-h-0 lg:h-auto overflow-y-auto lg:overflow-hidden">
@@ -165,6 +172,7 @@ export const HashTableVisualizer: React.FC<HashTableVisualizerProps> = ({ onBack
           title="Hash Table"
           concept={conceptData.concept}
           pseudocode={conceptData.pseudocode}
+          activeLine={activePseudoLine}
         />
 
         {/* <ChatPanel 

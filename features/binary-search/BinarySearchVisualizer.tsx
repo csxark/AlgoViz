@@ -23,6 +23,12 @@ export const BinarySearchVisualizer: React.FC<BinarySearchVisualizerProps> = ({ 
     setAlgorithm,
     step,
     isRunning,
+    hasSteps,
+    currentStepIndex,
+    totalSteps,
+    togglePlayPause,
+    stepForward,
+    stepBackward,
     speed,
     setSpeed,
     generateArray,
@@ -123,6 +129,12 @@ return -1`
                     algorithm={algorithm}
                     onAlgorithmChange={(alg) => { setAlgorithm(alg); reset(); }}
                     isRunning={isRunning}
+                    hasSteps={hasSteps}
+                    currentStepIndex={currentStepIndex}
+                    totalSteps={totalSteps}
+                    onTogglePlayPause={togglePlayPause}
+                    onStepForward={stepForward}
+                    onStepBackward={stepBackward}
                     speed={speed}
                     onSpeedChange={setSpeed}
                   />

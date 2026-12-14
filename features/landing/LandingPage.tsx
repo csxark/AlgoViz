@@ -21,6 +21,7 @@ import {
 import { ViewType } from '../../shared/types';
 import { DATA_STRUCTURES } from '../../shared/constants';
 import { useNavigation } from '../../shared/context/NavigationContext';
+import { Header } from '../../shared/components/Header';
 
 // --- Types & Constants ---
 const PRIMARY_CYAN = '#00f5ff';
@@ -219,25 +220,8 @@ export const LandingPage: React.FC<{ onNavigate: (view: ViewType) => void }> = (
         className="fixed inset-0 z-0 pointer-events-none opacity-40"
       />
 
-      {/* Header */}
-      <header className="fixed top-0 left-0 right-0 z-50 px-4 md:px-8 py-6 flex items-center justify-between backdrop-blur-md bg-black/10 border-b border-white/5">
-        <div className="flex items-center space-x-3 group cursor-pointer" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-          <div className="w-8 h-8 rounded-lg bg-[#00f5ff]/10 border border-[#00f5ff]/30 flex items-center justify-center group-hover:bg-[#00f5ff]/20 transition-all">
-            <Layers className="w-4 h-4 text-[#00f5ff]" />
-          </div>
-          <span className="text-xl font-black tracking-tighter uppercase">Algo<span className="text-[#00f5ff]">Viz</span></span>
-        </div>
-        <div className="flex items-center space-x-3">
-          <button
-            onClick={openCommandPalette}
-            className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] font-black uppercase tracking-widest text-[#00f5ff]/80 hover:text-[#00f5ff] transition-all"
-          >
-            <Search className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Quick Jump</span>
-            <kbd className="hidden md:inline px-1.5 py-0.5 rounded bg-black/50 text-white/40 font-mono text-[9px]">⌘K</kbd>
-          </button>
-        </div>
-      </header>
+      {/* Unified Header */}
+      <Header onNavigate={onNavigate} />
 
       <main className="relative z-10">
         
@@ -271,24 +255,24 @@ export const LandingPage: React.FC<{ onNavigate: (view: ViewType) => void }> = (
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.5, delay: 0.6 }}
-              className="flex flex-col sm:flex-row items-center justify-center gap-4 md:gap-6"
+              className="flex flex-col sm:flex-row items-center justify-center gap-4 md:gap-5 flex-wrap"
             >
               <button 
-                onClick={() => document.getElementById('protocols')?.scrollIntoView({ behavior: 'smooth' })}
-                className="w-full sm:w-auto group relative px-8 md:px-12 py-4 md:py-5 bg-[#00f5ff] text-black font-black text-base md:text-lg rounded-full overflow-hidden transition-all hover:scale-105 hover:shadow-[0_0_50px_rgba(0,245,255,0.4)]"
+                onClick={() => onNavigate('visualizers')}
+                className="w-full sm:w-auto group relative px-8 md:px-10 py-4 md:py-5 bg-[#00f5ff] text-black font-black text-base md:text-lg rounded-full overflow-hidden transition-all hover:scale-105 hover:shadow-[0_0_50px_rgba(0,245,255,0.4)]"
               >
                 <span className="relative z-10 flex items-center justify-center uppercase tracking-tighter">
-                  OPEN PROTOCOLS <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                  ALL VISUALIZERS <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
                 </span>
                 <div className="absolute inset-0 bg-white translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
               </button>
 
               <button 
-                onClick={() => onNavigate('documentation')}
+                onClick={() => onNavigate('learning-paths')}
                 className="w-full sm:w-auto group relative px-8 md:px-10 py-4 md:py-5 border-2 border-[#00f5ff]/30 text-[#00f5ff] font-black text-base md:text-lg rounded-full overflow-hidden transition-all hover:border-[#00f5ff] hover:bg-[#00f5ff]/5"
               >
                 <span className="relative z-10 flex items-center justify-center uppercase tracking-tighter">
-                  DOCUMENTATION <FileText className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                  LEARNING PATHS <Layers className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
                 </span>
                 <div className="absolute inset-0 bg-[#00f5ff]/10 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
               </button>
@@ -369,7 +353,7 @@ export const LandingPage: React.FC<{ onNavigate: (view: ViewType) => void }> = (
               </div>
             ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-              {filteredStructures.map((ds, i) => (
+              {filteredStructures.slice(0, searchQuery || activeCategory !== 'all' ? filteredStructures.length : 8).map((ds, i) => (
                 <motion.div
                   key={ds.id}
                   initial={{ opacity: 0, y: 20 }}
@@ -395,6 +379,21 @@ export const LandingPage: React.FC<{ onNavigate: (view: ViewType) => void }> = (
               ))}
             </div>
             )}
+
+            <div className="mt-12 flex flex-wrap items-center justify-center gap-4">
+              <button
+                onClick={() => onNavigate('visualizers')}
+                className="px-8 py-4 rounded-full bg-[#00f5ff] text-black text-xs font-black uppercase tracking-widest hover:bg-white transition-all inline-flex items-center gap-2 shadow-[0_0_30px_rgba(0,245,255,0.25)]"
+              >
+                Explore All {DATA_STRUCTURES.length} Visualizers <ArrowRight className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => onNavigate('learning-paths')}
+                className="px-8 py-4 rounded-full border border-[#00f5ff]/30 text-[#00f5ff] text-xs font-black uppercase tracking-widest hover:bg-[#00f5ff]/10 transition-all inline-flex items-center gap-2"
+              >
+                Follow Guided Learning Paths <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
           </div>
         </section>
 

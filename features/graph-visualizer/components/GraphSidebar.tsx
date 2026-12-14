@@ -6,7 +6,9 @@ import { AlgorithmType } from '../types';
 interface GraphSidebarProps {
   onAlgorithm: (type: AlgorithmType) => void;
   onReset: () => void;
-  onPreset: (type: 'social' | 'map' | 'tree') => void;
+  onPreset: (type: 'social' | 'map' | 'tree' | 'dag') => void;
+  isDirected: boolean;
+  onToggleDirected: (d: boolean) => void;
   isPlaying: boolean;
   onPlayPause: () => void;
   onStepForward: () => void;
@@ -20,6 +22,8 @@ export const GraphSidebar: React.FC<GraphSidebarProps> = ({
   onAlgorithm,
   onReset,
   onPreset,
+  isDirected,
+  onToggleDirected,
   isPlaying,
   onPlayPause,
   onStepForward,
@@ -32,15 +36,33 @@ export const GraphSidebar: React.FC<GraphSidebarProps> = ({
     // Fix: Removed fixed height on mobile (h-[calc...]), added lg:h-full or lg:h-[calc...] to ensure it only applies on desktop flex row.
     <div className="w-full lg:w-80 bg-gray-800 border-l border-gray-700 flex flex-col h-auto lg:h-[calc(100vh-4rem)]">
       
-      {/* Algorithms */}
-      <div className="p-4 border-b border-gray-700">
-        <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">Algorithms</h3>
-        <div className="grid grid-cols-1 gap-2">
-          <Button size="sm" onClick={() => onAlgorithm('bfs')}>BFS (Breadth-First)</Button>
-          <Button size="sm" onClick={() => onAlgorithm('dfs')}>DFS (Depth-First)</Button>
-          <Button size="sm" onClick={() => onAlgorithm('dijkstra')}>Dijkstra (Shortest Path)</Button>
-          <Button size="sm" variant="secondary" onClick={() => onAlgorithm('prim')}>Prim's MST</Button>
-          <Button size="sm" variant="secondary" onClick={() => onAlgorithm('kruskal')}>Kruskal's MST</Button>
+      {/* Mode & Algorithms */}
+      <div className="p-4 border-b border-gray-700 space-y-3 overflow-y-auto">
+        <div className="flex bg-gray-900 rounded-lg p-1">
+          <button
+            onClick={() => onToggleDirected(false)}
+            className={`flex-1 py-1 text-[11px] font-bold rounded transition-all ${!isDirected ? 'bg-primary-600 text-white' : 'text-gray-400'}`}
+          >
+            Undirected
+          </button>
+          <button
+            onClick={() => onToggleDirected(true)}
+            className={`flex-1 py-1 text-[11px] font-bold rounded transition-all ${isDirected ? 'bg-primary-600 text-white' : 'text-gray-400'}`}
+          >
+            Directed
+          </button>
+        </div>
+
+        <h3 className="text-xs font-bold text-gray-500 uppercase tracking-wider">Algorithms</h3>
+        <div className="grid grid-cols-2 gap-2">
+          <Button size="sm" onClick={() => onAlgorithm('bfs')}>BFS</Button>
+          <Button size="sm" onClick={() => onAlgorithm('dfs')}>DFS</Button>
+          <Button size="sm" onClick={() => onAlgorithm('dijkstra')}>Dijkstra</Button>
+          <Button size="sm" onClick={() => onAlgorithm('bellman-ford')}>Bellman-Ford</Button>
+          <Button size="sm" variant="secondary" onClick={() => onAlgorithm('prim')}>Prim MST</Button>
+          <Button size="sm" variant="secondary" onClick={() => onAlgorithm('kruskal')}>Kruskal MST</Button>
+          <Button size="sm" variant="outline" onClick={() => onAlgorithm('toposort')}>Topo Sort</Button>
+          <Button size="sm" variant="outline" onClick={() => onAlgorithm('cycle')}>Cycle Check</Button>
         </div>
       </div>
 
@@ -84,6 +106,9 @@ export const GraphSidebar: React.FC<GraphSidebarProps> = ({
           </button>
           <button onClick={() => onPreset('tree')} className="w-full flex items-center p-2 rounded hover:bg-gray-700 text-left text-sm text-gray-300">
             <GitBranch className="w-4 h-4 mr-3 text-yellow-400" /> Tree Structure
+          </button>
+          <button onClick={() => onPreset('dag')} className="w-full flex items-center p-2 rounded hover:bg-gray-700 text-left text-sm text-gray-300">
+            <Share2 className="w-4 h-4 mr-3 text-cyan-400" /> Directed DAG
           </button>
         </div>
       </div>

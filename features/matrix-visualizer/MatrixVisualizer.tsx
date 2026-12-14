@@ -46,7 +46,7 @@ export const MatrixVisualizer: React.FC<MatrixVisualizerProps> = ({ onBack }) =>
       <Header />
       <MobileLandscapeAlert />
       
-      <div className="flex-1 flex flex-col lg:flex-row pt-16 lg:h-screen lg:overflow-hidden">
+      <div className="flex-1 flex flex-col lg:flex-row pt-24 lg:h-screen lg:overflow-hidden">
         
         {/* Main Content */}
         <main className="flex-1 flex flex-col relative min-h-[calc(100vh-4rem)] lg:min-h-0 lg:h-auto overflow-y-auto lg:overflow-hidden">
