@@ -24,6 +24,8 @@ export const TreeVisualizer: React.FC<TreeVisualizerProps> = ({ onBack }) => {
     delete: remove, 
     search, 
     clear, 
+    traverse,
+    traversalOrder,
     buildTree,
     highlightValue,
     operation,
@@ -33,15 +35,17 @@ export const TreeVisualizer: React.FC<TreeVisualizerProps> = ({ onBack }) => {
   } = useBinaryTree();
 
   const [showQuiz, setShowQuiz] = useState(false);
+  const [quizTarget, setQuizTarget] = useState(() => Math.floor(Math.random() * 90) + 10);
   const [isConceptOpen, setIsConceptOpen] = useState(false);
   const conceptData = CONCEPTS['binary-tree'];
 
   useEffect(() => {
     const init = async () => {
-      await new Promise(r => setTimeout(r, 500));
-      insert(50);
+      await new Promise(r => setTimeout(r, 300));
+      buildTree([50, 30, 70, 20, 40, 60, 80]);
     };
     init();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []); 
 
   return (
@@ -103,6 +107,9 @@ export const TreeVisualizer: React.FC<TreeVisualizerProps> = ({ onBack }) => {
                   onDelete={remove}
                   onSearch={search}
                   onClear={clear}
+                  onTraverse={traverse}
+                  onSample={() => buildTree([50, 30, 70, 20, 40, 60, 80])}
+                  traversalOrder={traversalOrder}
                   onSpeedChange={setSpeed}
                   speed={speed}
                   operation={operation}
@@ -121,10 +128,23 @@ export const TreeVisualizer: React.FC<TreeVisualizerProps> = ({ onBack }) => {
                      <div className="glass-card-accent p-12 rounded-[3rem] border-[#00f5ff]/30 max-w-md w-full text-center">
                        <Brain className="w-16 h-16 text-[#00f5ff] mx-auto mb-8 animate-pulse" />
                        <h3 className="text-2xl font-black uppercase tracking-tighter mb-4">Spatial Reasoning Test</h3>
-                       <p className="text-white/60 mb-10 text-sm leading-relaxed">
-                         Identify the correct insertion path for value <strong className="text-[#00f5ff]">{Math.floor(Math.random() * 100)}</strong>.
+                       <p className="text-white/60 mb-8 text-sm leading-relaxed">
+                         Identify the correct insertion path for value <strong className="text-[#00f5ff]">{quizTarget}</strong>, then test your prediction!
                        </p>
-                       <Button className="w-full" onClick={() => setShowQuiz(false)}>Return to Core</Button>
+                       <div className="flex gap-3">
+                         <Button
+                           className="flex-1"
+                           onClick={() => {
+                             const t = quizTarget;
+                             setShowQuiz(false);
+                             insert(t);
+                             setQuizTarget(Math.floor(Math.random() * 90) + 10);
+                           }}
+                         >
+                           Animate Insert
+                         </Button>
+                         <Button variant="outline" onClick={() => setShowQuiz(false)}>Close</Button>
+                       </div>
                      </div>
                    </motion.div>
                  )}

@@ -1,6 +1,6 @@
 
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, BookOpen, Layers, Sliders, Cpu, Brain } from 'lucide-react';
+import { ArrowLeft, BookOpen, Layers, Sliders, Brain } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useAVLTree } from './hooks/useAVLTree';
 import { AVLCanvas } from './components/AVLCanvas';
@@ -19,11 +19,13 @@ interface AVLVisualizerProps {
 
 export const AVLVisualizer: React.FC<AVLVisualizerProps> = ({ onBack }) => {
   const { 
-    visualNodes, visualEdges, bstNodes, bstEdges, insert, reset, operation, message, comparisonStats, speed, setSpeed
+    visualNodes, visualEdges, bstNodes, bstEdges, insert, search, remove, insertWorstCase, insertRandom, reset, operation, message, comparisonStats, speed, setSpeed
   } = useAVLTree();
 
   const [showComparison, setShowComparison] = useState(false);
   const [isConceptOpen, setIsConceptOpen] = useState(false);
+  const [showQuiz, setShowQuiz] = useState(false);
+  const [quizAnswer, setQuizAnswer] = useState<string | null>(null);
   const conceptData = CONCEPTS['avl-tree'] || { concept: '', pseudocode: '' };
 
   return (
@@ -54,6 +56,9 @@ export const AVLVisualizer: React.FC<AVLVisualizerProps> = ({ onBack }) => {
               <Button size="sm" variant={showComparison ? 'primary' : 'outline'} onClick={() => setShowComparison(!showComparison)} className="rounded-full">
                 <Layers className="w-4 h-4 mr-2" /> {showComparison ? 'Hide Comp' : 'Compare BST'}
               </Button>
+              <Button size="sm" variant={showQuiz ? 'primary' : 'outline'} onClick={() => { setShowQuiz(!showQuiz); setQuizAnswer(null); }} className="rounded-full">
+                <Brain className="w-4 h-4 mr-2" /> Quiz
+              </Button>
             </div>
           </div>
 
@@ -61,7 +66,7 @@ export const AVLVisualizer: React.FC<AVLVisualizerProps> = ({ onBack }) => {
              <div className="max-w-7xl mx-auto w-full space-y-8">
                 <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
                   <div className="xl:col-span-2">
-                    <ControlPanel onInsert={insert} onReset={reset} onWorstCase={() => {}} onRandom={() => {}} operation={operation} />
+                    <ControlPanel onInsert={insert} onSearch={search} onDelete={remove} onReset={reset} onWorstCase={insertWorstCase} onRandom={insertRandom} operation={operation} />
                   </div>
                   
                   <div className="bg-brand-dark p-6 rounded-2xl border border-brand-blue/30 shadow-2xl flex flex-col justify-center">
@@ -81,6 +86,39 @@ export const AVLVisualizer: React.FC<AVLVisualizerProps> = ({ onBack }) => {
                     {message}
                   </motion.div>
                 </div>
+
+                {showQuiz && (
+                  <div className="bg-black/80 border border-[#00f5ff]/30 rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div className="space-y-1">
+                      <span className="text-[10px] font-black uppercase tracking-widest text-[#00f5ff]">Rotation Quiz</span>
+                      <p className="text-xs text-white/80">
+                        You insert <strong>30 → 10 → 20</strong> into an empty AVL Tree. Which rotation case fixes the imbalance at 30?
+                      </p>
+                      {quizAnswer && (
+                        <p className="text-[11px] font-mono text-[#00f5ff]">
+                          {quizAnswer === 'LR' ? 'Correct! Left child (10) -> Right child (20) triggers LR Dual Rotation.' : 'Not quite — trace the path from 30: Left to 10, then Right to 20.'}
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex gap-2 shrink-0">
+                      {['LL', 'RR', 'LR', 'RL'].map(opt => (
+                        <button
+                          key={opt}
+                          onClick={() => setQuizAnswer(opt)}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-black border ${
+                            quizAnswer === opt
+                              ? opt === 'LR'
+                                ? 'bg-green-500/20 border-green-500 text-green-400'
+                                : 'bg-red-500/20 border-red-500 text-red-400'
+                              : 'bg-white/5 border-white/10 text-white/70 hover:border-[#00f5ff]/40'
+                          }`}
+                        >
+                          {opt}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 {!showComparison ? (
                   <AVLCanvas nodes={visualNodes} edges={visualEdges} height={500} />

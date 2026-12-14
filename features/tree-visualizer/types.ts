@@ -23,4 +23,5 @@ export interface VisualEdge {
   y2: number;
 }
 
-export type TreeOperation = 'idle' | 'inserting' | 'deleting' | 'searching';
+export type TreeOperation = 'idle' | 'inserting' | 'deleting' | 'searching' | 'traversing';
+export type TraversalType = 'inorder' | 'preorder' | 'postorder' | 'levelorder';

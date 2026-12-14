@@ -27,6 +27,8 @@ export const HeapVisualizer: React.FC<HeapVisualizerProps> = ({ onBack }) => {
     sortedArray, 
     insert, 
     extractRoot, 
+    heapSort,
+    buildRandomHeap,
     speed, 
     setSpeed, 
     reset,
@@ -34,6 +36,8 @@ export const HeapVisualizer: React.FC<HeapVisualizerProps> = ({ onBack }) => {
   } = useHeap();
 
   const [isConceptOpen, setIsConceptOpen] = useState(false);
+  const [showQuiz, setShowQuiz] = useState(false);
+  const [quizAnswer, setQuizAnswer] = useState<string | null>(null);
   const conceptData = CONCEPTS['heap'] || { concept: '', pseudocode: '' };
 
   return (
@@ -52,14 +56,24 @@ export const HeapVisualizer: React.FC<HeapVisualizerProps> = ({ onBack }) => {
               <h1 className="text-xl sm:text-2xl font-black uppercase">BINARY <span className="text-[#00f5ff]">HEAP</span></h1>
             </div>
             
-            <button onClick={() => setIsConceptOpen(!isConceptOpen)}
-              className={`flex items-center space-x-2 px-4 py-2 rounded-full border transition-all ${
-                isConceptOpen ? 'bg-brand-teal text-black border-brand-teal' : 'bg-white/5 border-white/10 text-brand-teal/70 hover:bg-white/10'
-              }`}
-            >
-              <BookOpen className="w-4 h-4" />
-              <span className="text-[10px] font-black uppercase tracking-widest">Logic Docs</span>
-            </button>
+            <div className="flex items-center gap-2">
+              <button onClick={() => setIsConceptOpen(!isConceptOpen)}
+                className={`flex items-center space-x-2 px-4 py-2 rounded-full border transition-all ${
+                  isConceptOpen ? 'bg-brand-teal text-black border-brand-teal' : 'bg-white/5 border-white/10 text-brand-teal/70 hover:bg-white/10'
+                }`}
+              >
+                <BookOpen className="w-4 h-4" />
+                <span className="text-[10px] font-black uppercase tracking-widest">Logic Docs</span>
+              </button>
+              <button onClick={() => { setShowQuiz(!showQuiz); setQuizAnswer(null); }}
+                className={`flex items-center space-x-2 px-4 py-2 rounded-full border transition-all ${
+                  showQuiz ? 'bg-brand-teal text-black border-brand-teal' : 'bg-white/5 border-white/10 text-brand-teal/70 hover:bg-white/10'
+                }`}
+              >
+                <Brain className="w-4 h-4" />
+                <span className="text-[10px] font-black uppercase tracking-widest">Quiz</span>
+              </button>
+            </div>
           </div>
 
           <div className="flex-1 flex flex-col bg-[#0a0a0a] relative p-8 overflow-y-auto">
@@ -69,7 +83,8 @@ export const HeapVisualizer: React.FC<HeapVisualizerProps> = ({ onBack }) => {
                     <ControlPanel 
                       onInsert={insert} 
                       onExtract={extractRoot} 
-                      onSort={() => {}} 
+                      onSort={heapSort} 
+                      onBuildRandom={buildRandomHeap}
                       onReset={reset} 
                       onToggleType={toggleType} 
                       heapType={heapType} 
@@ -94,6 +109,39 @@ export const HeapVisualizer: React.FC<HeapVisualizerProps> = ({ onBack }) => {
                     {operation !== 'idle' ? message : ''}
                   </p>
                 </div>
+
+                {showQuiz && (
+                  <div className="bg-black/80 border border-[#00f5ff]/30 rounded-2xl p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div className="space-y-1">
+                      <span className="text-[10px] font-black uppercase tracking-widest text-[#00f5ff]">Heap Quiz</span>
+                      <p className="text-xs text-white/80">
+                        In a <strong>Min-Heap</strong> containing [10, 20, 30], you insert <strong>5</strong>. Where does 5 end up after Bubble Up?
+                      </p>
+                      {quizAnswer && (
+                        <p className="text-[11px] font-mono text-[#00f5ff]">
+                          {quizAnswer === '0' ? 'Correct! 5 < 20 and 5 < 10, so it bubbles up to index 0 (root).' : 'Remember: Min-Heap keeps the smallest element at root index 0.'}
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex gap-2 shrink-0">
+                      {['0', '1', '3'].map(opt => (
+                        <button
+                          key={opt}
+                          onClick={() => setQuizAnswer(opt)}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-black border ${
+                            quizAnswer === opt
+                              ? opt === '0'
+                                ? 'bg-green-500/20 border-green-500 text-green-400'
+                                : 'bg-red-500/20 border-red-500 text-red-400'
+                              : 'bg-white/5 border-white/10 text-white/70 hover:border-[#00f5ff]/40'
+                          }`}
+                        >
+                          Index {opt}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 <div className="bg-brand-darkest rounded-[3rem] border border-white/5 p-8 relative overflow-hidden">
                   <HeapCanvas nodes={visualNodes} comparingIndices={comparingIndices} />

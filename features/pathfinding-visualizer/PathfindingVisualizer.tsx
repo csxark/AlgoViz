@@ -1,6 +1,6 @@
 
-import React from 'react';
-import { ArrowLeft, Navigation, Activity } from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowLeft, Navigation, BookOpen } from 'lucide-react';
 import { usePathfinding } from './hooks/usePathfinding';
 import { GridBoard } from './components/GridBoard';
 import { ControlPanel } from './components/ControlPanel';
@@ -9,6 +9,8 @@ import { Button } from '../../shared/components/Button';
 import { Header } from '../../shared/components/Header';
 import { ChatPanel } from '../ai-tutor/ChatPanel';
 import { MobileLandscapeAlert } from '../../shared/components/MobileLandscapeAlert';
+import { ConceptWindow } from '../../shared/components/ConceptWindow';
+import { CONCEPTS, ALGORITHM_CONCEPTS } from '../../shared/constants';
 
 interface PathfindingVisualizerProps {
   onBack: () => void;
@@ -30,6 +32,9 @@ export const PathfindingVisualizer: React.FC<PathfindingVisualizerProps> = ({ on
     generateMaze,
     stats
   } = usePathfinding();
+
+  const [isConceptOpen, setIsConceptOpen] = useState(false);
+  const conceptData = ALGORITHM_CONCEPTS[`pathfinding:${algorithm}`] || CONCEPTS['pathfinding'];
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-gray-100 flex flex-col overflow-hidden">
@@ -57,15 +62,26 @@ export const PathfindingVisualizer: React.FC<PathfindingVisualizerProps> = ({ on
             </div>
 
             {/* Live Diagnostics: Visible stats during and after visualization */}
-            <div className="flex items-center space-x-8 px-8 py-3 bg-white/5 rounded-2xl border border-white/5">
-              <div className="flex flex-col">
-                <span className="text-[9px] font-black text-white/30 uppercase tracking-widest">Nodes Scanned</span>
-                <span className="text-xl font-mono font-bold text-[#00f5ff]">{stats.visited}</span>
-              </div>
-              <div className="w-px h-8 bg-white/10" />
-              <div className="flex flex-col">
-                <span className="text-[9px] font-black text-white/30 uppercase tracking-widest">Optimal Length</span>
-                <span className="text-xl font-mono font-bold text-[#00f5ff]">{stats.length}</span>
+            <div className="flex items-center space-x-4">
+              <button 
+                onClick={() => setIsConceptOpen(!isConceptOpen)}
+                className={`flex items-center space-x-2 px-4 py-2 rounded-full border transition-all ${
+                  isConceptOpen ? 'bg-[#00f5ff] text-black border-[#00f5ff]' : 'bg-white/5 border-white/10 text-[#00f5ff]/70 hover:bg-white/10'
+                }`}
+              >
+                <BookOpen className="w-4 h-4" />
+                <span className="text-[10px] font-black uppercase tracking-widest">Logic Docs</span>
+              </button>
+              <div className="flex items-center space-x-8 px-8 py-3 bg-white/5 rounded-2xl border border-white/5">
+                <div className="flex flex-col">
+                  <span className="text-[9px] font-black text-white/30 uppercase tracking-widest">Nodes Scanned</span>
+                  <span className="text-xl font-mono font-bold text-[#00f5ff]">{stats.visited}</span>
+                </div>
+                <div className="w-px h-8 bg-white/10" />
+                <div className="flex flex-col">
+                  <span className="text-[9px] font-black text-white/30 uppercase tracking-widest">Optimal Length</span>
+                  <span className="text-xl font-mono font-bold text-[#00f5ff]">{stats.length}</span>
+                </div>
               </div>
             </div>
           </div>
@@ -110,6 +126,14 @@ export const PathfindingVisualizer: React.FC<PathfindingVisualizerProps> = ({ on
         </main>
 
         <Sidebar />
+
+        <ConceptWindow
+          isOpen={isConceptOpen}
+          onClose={() => setIsConceptOpen(false)}
+          title="Pathfinding"
+          concept={conceptData.concept}
+          pseudocode={conceptData.pseudocode}
+        />
 
         {/* <ChatPanel 
           context={`Pathfinding visualizer. Algorithm: ${algorithm.toUpperCase()}. The user is searching for shortest paths on a grid.`}

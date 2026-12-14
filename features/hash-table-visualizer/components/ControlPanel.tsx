@@ -6,6 +6,7 @@ import { CollisionMethod } from '../types';
 interface ControlPanelProps {
   onInsert: (k: string, v: string) => void;
   onSearch: (k: string) => void;
+  onDelete: (k: string) => void;
   onReset: () => void;
   method: CollisionMethod;
   onMethodChange: (m: CollisionMethod) => void;
@@ -26,6 +27,7 @@ interface ControlPanelProps {
 export const ControlPanel: React.FC<ControlPanelProps> = ({
   onInsert,
   onSearch,
+  onDelete,
   onReset,
   method,
   onMethodChange,
@@ -51,22 +53,30 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
       {/* Main Controls Card */}
       <div className="bg-gray-800 p-4 rounded-xl border border-gray-700 shadow-xl space-y-4">
         {/* Method Toggle */}
-        <div className="flex bg-gray-900 rounded-lg p-1">
+        <div className="flex bg-gray-900 rounded-lg p-1 gap-1">
           <button
             onClick={() => onMethodChange('chaining')}
             className={`flex-1 py-1.5 text-xs font-medium rounded-md transition-all ${
-              method === 'chaining' ? 'bg-gray-700 text-white shadow' : 'text-gray-500 hover:text-gray-300'
+              method === 'chaining' ? 'bg-primary-600 text-white shadow' : 'text-gray-500 hover:text-gray-300'
             }`}
           >
-            Chaining (Linked List)
+            Chaining
           </button>
           <button
             onClick={() => onMethodChange('linearProbing')}
             className={`flex-1 py-1.5 text-xs font-medium rounded-md transition-all ${
-              method === 'linearProbing' ? 'bg-gray-700 text-white shadow' : 'text-gray-500 hover:text-gray-300'
+              method === 'linearProbing' ? 'bg-primary-600 text-white shadow' : 'text-gray-500 hover:text-gray-300'
             }`}
           >
-            Open Addressing (Probing)
+            Linear Probe
+          </button>
+          <button
+            onClick={() => onMethodChange('quadraticProbing')}
+            className={`flex-1 py-1.5 text-xs font-medium rounded-md transition-all ${
+              method === 'quadraticProbing' ? 'bg-primary-600 text-white shadow' : 'text-gray-500 hover:text-gray-300'
+            }`}
+          >
+            Quadratic Probe
           </button>
         </div>
 
@@ -106,10 +116,19 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
             <Search className="w-3 h-3 mr-1" /> Search
           </Button>
           <Button 
+            onClick={() => { if(keyInput) { onDelete(keyInput); setKeyInput(''); } }} 
+            disabled={!keyInput}
+            variant="outline"
+            size="sm"
+            className="text-orange-400 border-orange-500/30 hover:bg-orange-500/10"
+          >
+            <Trash2 className="w-3 h-3 mr-1" /> Delete
+          </Button>
+          <Button 
             onClick={onReset} 
             variant="outline"
             size="sm"
-            className="text-red-400 col-span-2 sm:col-span-1"
+            className="text-red-400"
           >
             <RotateCcw className="w-3 h-3 mr-1" /> Reset
           </Button>

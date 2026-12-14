@@ -15,10 +15,13 @@ import {
   Plus,
   Box,
   Binary,
-  FileText
+  FileText,
+  Search
 } from 'lucide-react';
 import { ViewType } from '../../shared/types';
 import { DATA_STRUCTURES } from '../../shared/constants';
+import { useNavigation } from '../../shared/context/NavigationContext';
+import { Header } from '../../shared/components/Header';
 
 // --- Types & Constants ---
 const PRIMARY_CYAN = '#00f5ff';
@@ -179,10 +182,30 @@ const DemoVisualizer = () => {
   );
 };
 
+const PROTOCOL_CATEGORIES: { id: string; label: string; ids?: ViewType[] }[] = [
+  { id: 'all', label: 'All Protocols' },
+  { id: 'search-sort', label: 'Sorting & Search', ids: ['sorting', 'binary-search'] },
+  { id: 'trees', label: 'Trees & Heaps', ids: ['binary-tree', 'avl-tree', 'red-black-tree', 'b-tree', 'heap', 'trie', 'segment-tree', 'fenwick-tree'] },
+  { id: 'graphs', label: 'Graphs & Grid', ids: ['graph', 'pathfinding', 'union-find', 'matrix'] },
+  { id: 'linear', label: 'Linear & Hashing', ids: ['linked-list', 'stack', 'queue', 'hash-table'] },
+  { id: 'dp-geo', label: 'DP & Geometry', ids: ['dp', 'convex-hull'] },
+];
+
 // --- Main Page Component ---
 export const LandingPage: React.FC<{ onNavigate: (view: ViewType) => void }> = ({ onNavigate }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   useAlgorithmicParticles(canvasRef);
+  const { openCommandPalette } = useNavigation();
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeCategory, setActiveCategory] = useState('all');
+
+  const filteredStructures = DATA_STRUCTURES.filter(ds => {
+    const cat = PROTOCOL_CATEGORIES.find(c => c.id === activeCategory);
+    const matchesCat = !cat?.ids || cat.ids.includes(ds.id);
+    const q = searchQuery.trim().toLowerCase();
+    const matchesSearch = !q || ds.title.toLowerCase().includes(q) || ds.description.toLowerCase().includes(q);
+    return matchesCat && matchesSearch;
+  });
 
   const { scrollYProgress } = useScroll();
   const opacity = useTransform(scrollYProgress, [0, 0.15], [1, 0]);
@@ -197,21 +220,8 @@ export const LandingPage: React.FC<{ onNavigate: (view: ViewType) => void }> = (
         className="fixed inset-0 z-0 pointer-events-none opacity-40"
       />
 
-      {/* Header */}
-      <header className="fixed top-0 left-0 right-0 z-50 px-4 md:px-8 py-6 flex items-center justify-between backdrop-blur-md bg-black/10 border-b border-white/5">
-        <div className="flex items-center space-x-3 group cursor-pointer" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
-          <div className="w-8 h-8 rounded-lg bg-[#00f5ff]/10 border border-[#00f5ff]/30 flex items-center justify-center group-hover:bg-[#00f5ff]/20 transition-all">
-            <Layers className="w-4 h-4 text-[#00f5ff]" />
-          </div>
-          <span className="text-xl font-black tracking-tighter uppercase">Algo<span className="text-[#00f5ff]">Viz</span></span>
-        </div>
-        {/* <button 
-          onClick={() => onNavigate('binary-search')}
-          className="text-[10px] md:text-xs font-bold uppercase tracking-widest text-[#00f5ff] border-b border-[#00f5ff]/0 hover:border-[#00f5ff] transition-all"
-        >
-          Initialize Sandbox
-        </button> */}
-      </header>
+      {/* Unified Header */}
+      <Header onNavigate={onNavigate} />
 
       <main className="relative z-10">
         
@@ -245,26 +255,36 @@ export const LandingPage: React.FC<{ onNavigate: (view: ViewType) => void }> = (
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.5, delay: 0.6 }}
-              className="flex flex-col sm:flex-row items-center justify-center gap-4 md:gap-6"
+              className="flex flex-col sm:flex-row items-center justify-center gap-4 md:gap-5 flex-wrap"
             >
               <button 
-                onClick={() => document.getElementById('protocols')?.scrollIntoView({ behavior: 'smooth' })}
-                className="w-full sm:w-auto group relative px-8 md:px-12 py-4 md:py-5 bg-[#00f5ff] text-black font-black text-base md:text-lg rounded-full overflow-hidden transition-all hover:scale-105 hover:shadow-[0_0_50px_rgba(0,245,255,0.4)]"
+                onClick={() => onNavigate('visualizers')}
+                className="w-full sm:w-auto group relative px-8 md:px-10 py-4 md:py-5 bg-[#00f5ff] text-black font-black text-base md:text-lg rounded-full overflow-hidden transition-all hover:scale-105 hover:shadow-[0_0_50px_rgba(0,245,255,0.4)]"
               >
                 <span className="relative z-10 flex items-center justify-center uppercase tracking-tighter">
-                  OPEN PROTOCOLS <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                  ALL VISUALIZERS <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
                 </span>
                 <div className="absolute inset-0 bg-white translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
               </button>
 
               <button 
-                onClick={() => onNavigate('documentation')}
-                className="w-full sm:w-auto group relative px-8 md:px-12 py-4 md:py-5 border-2 border-[#00f5ff]/30 text-[#00f5ff] font-black text-base md:text-lg rounded-full overflow-hidden transition-all hover:border-[#00f5ff] hover:bg-[#00f5ff]/5"
+                onClick={() => onNavigate('learning-paths')}
+                className="w-full sm:w-auto group relative px-8 md:px-10 py-4 md:py-5 border-2 border-[#00f5ff]/30 text-[#00f5ff] font-black text-base md:text-lg rounded-full overflow-hidden transition-all hover:border-[#00f5ff] hover:bg-[#00f5ff]/5"
               >
                 <span className="relative z-10 flex items-center justify-center uppercase tracking-tighter">
-                  DOCUMENTATION <FileText className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                  LEARNING PATHS <Layers className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
                 </span>
                 <div className="absolute inset-0 bg-[#00f5ff]/10 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
+              </button>
+
+              <button 
+                onClick={() => onNavigate('patterns')}
+                className="w-full sm:w-auto group relative px-8 md:px-10 py-4 md:py-5 border-2 border-white/15 text-white font-black text-base md:text-lg rounded-full overflow-hidden transition-all hover:border-[#00f5ff] hover:text-[#00f5ff]"
+              >
+                <span className="relative z-10 flex items-center justify-center uppercase tracking-tighter">
+                  LEETCODE PATTERNS <Code2 className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                </span>
+                <div className="absolute inset-0 bg-[#00f5ff]/5 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
               </button>
             </motion.div>
           </motion.div>
@@ -298,8 +318,42 @@ export const LandingPage: React.FC<{ onNavigate: (view: ViewType) => void }> = (
               </div>
             </div>
 
+            {/* Filter & Search Bar */}
+            <div className="mb-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div className="flex flex-wrap gap-2">
+                {PROTOCOL_CATEGORIES.map(cat => (
+                  <button
+                    key={cat.id}
+                    onClick={() => setActiveCategory(cat.id)}
+                    className={`px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest transition-all border ${
+                      activeCategory === cat.id
+                        ? 'bg-[#00f5ff] text-black border-[#00f5ff] shadow-[0_0_20px_rgba(0,245,255,0.25)]'
+                        : 'bg-white/[0.03] text-white/50 border-white/10 hover:border-[#00f5ff]/40 hover:text-white'
+                    }`}
+                  >
+                    {cat.label}
+                  </button>
+                ))}
+              </div>
+              <div className="relative w-full lg:w-72">
+                <Search className="w-4 h-4 text-[#00f5ff]/50 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Filter protocols..."
+                  className="w-full pl-10 pr-4 py-2.5 rounded-full bg-white/[0.03] border border-white/10 text-xs font-medium text-white placeholder-white/30 focus:outline-none focus:border-[#00f5ff]/50 transition-all"
+                />
+              </div>
+            </div>
+
+            {filteredStructures.length === 0 ? (
+              <div className="glass-card rounded-2xl p-12 text-center border-white/5">
+                <p className="text-xs font-black uppercase tracking-widest text-white/40">No protocols match "{searchQuery}"</p>
+              </div>
+            ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-              {DATA_STRUCTURES.map((ds, i) => (
+              {filteredStructures.slice(0, searchQuery || activeCategory !== 'all' ? filteredStructures.length : 8).map((ds, i) => (
                 <motion.div
                   key={ds.id}
                   initial={{ opacity: 0, y: 20 }}
@@ -323,6 +377,22 @@ export const LandingPage: React.FC<{ onNavigate: (view: ViewType) => void }> = (
                   </div>
                 </motion.div>
               ))}
+            </div>
+            )}
+
+            <div className="mt-12 flex flex-wrap items-center justify-center gap-4">
+              <button
+                onClick={() => onNavigate('visualizers')}
+                className="px-8 py-4 rounded-full bg-[#00f5ff] text-black text-xs font-black uppercase tracking-widest hover:bg-white transition-all inline-flex items-center gap-2 shadow-[0_0_30px_rgba(0,245,255,0.25)]"
+              >
+                Explore All {DATA_STRUCTURES.length} Visualizers <ArrowRight className="w-4 h-4" />
+              </button>
+              <button
+                onClick={() => onNavigate('learning-paths')}
+                className="px-8 py-4 rounded-full border border-[#00f5ff]/30 text-[#00f5ff] text-xs font-black uppercase tracking-widest hover:bg-[#00f5ff]/10 transition-all inline-flex items-center gap-2"
+              >
+                Follow Guided Learning Paths <ChevronRight className="w-4 h-4" />
+              </button>
             </div>
           </div>
         </section>

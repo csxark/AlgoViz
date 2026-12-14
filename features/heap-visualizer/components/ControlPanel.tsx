@@ -7,6 +7,7 @@ interface ControlPanelProps {
   onInsert: (val: number) => void;
   onExtract: () => void;
   onSort: () => void;
+  onBuildRandom: () => void;
   onReset: () => void;
   onToggleType: () => void;
   heapType: HeapType;
@@ -17,6 +18,7 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
   onInsert,
   onExtract,
   onSort,
+  onBuildRandom,
   onReset,
   onToggleType,
   heapType,
@@ -75,6 +77,9 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
       </div>
 
       <div className="flex gap-2 border-t border-gray-700 pt-3">
+        <Button onClick={onBuildRandom} disabled={isBusy} variant="secondary" size="sm" className="flex-1">
+          <RefreshCw className="w-4 h-4 mr-2" /> Random Heap
+        </Button>
         <Button onClick={onSort} disabled={isBusy} variant="outline" size="sm" className="flex-1 text-green-400 border-green-900/50 hover:bg-green-900/20">
           <Play className="w-4 h-4 mr-2" /> Heap Sort
         </Button>

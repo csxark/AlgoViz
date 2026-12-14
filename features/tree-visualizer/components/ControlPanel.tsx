@@ -1,13 +1,16 @@
 import React, { useState } from 'react';
 import { Button } from '../../../shared/components/Button';
-import { Play, Search, Trash2, Plus, RotateCcw } from 'lucide-react';
-import { TreeOperation } from '../types';
+import { Search, Trash2, Plus, RotateCcw, GitCommitHorizontal, Sparkles } from 'lucide-react';
+import { TreeOperation, TraversalType } from '../types';
 
 interface ControlPanelProps {
   onInsert: (val: number) => void;
   onDelete: (val: number) => void;
   onSearch: (val: number) => void;
   onClear: () => void;
+  onTraverse: (type: TraversalType) => void;
+  onSample: () => void;
+  traversalOrder: number[];
   onSpeedChange: (speed: number) => void;
   speed: number;
   operation: TreeOperation;
@@ -19,6 +22,9 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
   onDelete,
   onSearch,
   onClear,
+  onTraverse,
+  onSample,
+  traversalOrder,
   onSpeedChange,
   speed,
   operation,
@@ -105,6 +111,47 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
           <RotateCcw className="w-4 h-4 mr-2" />
           Clear
         </Button>
+      </div>
+
+      {/* Traversals & Sample */}
+      <div className="pt-4 border-t border-gray-700 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-xs text-gray-400 font-bold uppercase tracking-wider">
+            <GitCommitHorizontal className="w-4 h-4 text-[#00f5ff]" />
+            <span>Traversals</span>
+          </div>
+          <Button size="sm" variant="outline" onClick={onSample} disabled={isBusy}>
+            <Sparkles className="w-3.5 h-3.5 mr-1.5" /> Load Balanced BST
+          </Button>
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          {([
+            { id: 'inorder', label: 'Inorder' },
+            { id: 'preorder', label: 'Preorder' },
+            { id: 'postorder', label: 'Postorder' },
+            { id: 'levelorder', label: 'Level BFS' },
+          ] as { id: TraversalType; label: string }[]).map((t) => (
+            <Button
+              key={t.id}
+              variant="secondary"
+              size="sm"
+              onClick={() => onTraverse(t.id)}
+              disabled={isBusy}
+            >
+              {t.label}
+            </Button>
+          ))}
+        </div>
+        {traversalOrder.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5 bg-gray-900/70 p-2.5 rounded-lg border border-white/5">
+            <span className="text-[10px] font-black uppercase tracking-widest text-white/40 mr-1">Output:</span>
+            {traversalOrder.map((val, idx) => (
+              <span key={`${val}-${idx}`} className="px-2 py-0.5 rounded bg-[#00f5ff]/15 border border-[#00f5ff]/30 text-[#00f5ff] font-mono text-xs font-bold">
+                {val}
+              </span>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Settings */}

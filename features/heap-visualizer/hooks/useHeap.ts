@@ -192,6 +192,71 @@ export const useHeap = () => {
     setOperation('idle');
   };
 
+  const buildRandomHeap = async () => {
+    if (operation !== 'idle') return;
+    setOperation('building');
+    setSortedArray([]);
+    setComparingIndices([]);
+
+    const nums = Array.from({ length: 7 }, () => Math.floor(Math.random() * 90) + 10);
+    const items: HeapNode[] = nums.map((v, i) => ({
+      id: `h-${Date.now()}-${i}`,
+      value: v
+    }));
+    setHeap(items);
+    heapRef.current = items;
+    setMessage(`Loaded [${nums.join(', ')}]. Running O(n) bottom-up Heapify...`);
+    play('insert');
+    await wait();
+
+    try {
+      for (let i = Math.floor(items.length / 2) - 1; i >= 0; i--) {
+        await bubbleDown(i);
+      }
+      setMessage(`${heapType.toUpperCase()} Heap built in O(n)!`);
+      play('success');
+    } catch (e) {}
+
+    setOperation('idle');
+  };
+
+  const heapSort = async () => {
+    if (operation !== 'idle' || heapRef.current.length === 0) return;
+    setOperation('sorting');
+    setSortedArray([]);
+    setMessage(`Starting Heap Sort (${heapType === 'min' ? 'Ascending' : 'Descending'})...`);
+    await wait();
+
+    try {
+      while (heapRef.current.length > 0) {
+        const n = heapRef.current.length;
+        const rootVal = heapRef.current[0].value;
+        if (n === 1) {
+          setHeap([]);
+          heapRef.current = [];
+          setSortedArray(prev => [...prev, rootVal]);
+          play('delete');
+          break;
+        }
+        setMessage(`Extracting ${rootVal} to sorted output...`);
+        await swap(0, n - 1);
+        const extracted = heapRef.current[n - 1];
+        const nextHeap = heapRef.current.slice(0, -1);
+        setHeap(nextHeap);
+        heapRef.current = nextHeap;
+        setSortedArray(prev => [...prev, extracted.value]);
+        play('delete');
+        await wait(speedRef.current / 1.5);
+        await bubbleDown(0);
+      }
+      setMessage('Heap Sort Complete!');
+      play('success');
+    } catch (e) {}
+
+    setComparingIndices([]);
+    setOperation('idle');
+  };
+
   return { 
     heap, 
     visualNodes: getLayout(heap), 
@@ -202,6 +267,8 @@ export const useHeap = () => {
     sortedArray, 
     insert, 
     extractRoot, 
+    heapSort,
+    buildRandomHeap,
     speed, 
     setSpeed, 
     reset,

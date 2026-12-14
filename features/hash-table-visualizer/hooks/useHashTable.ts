@@ -149,7 +149,7 @@ export const useHashTable = () => {
         record(state, targetIndex, null, `Inserted "${key}: ${value}" at index ${targetIndex}.`);
       } 
       else {
-        // Linear Probing
+        // Open Addressing (Linear or Quadratic Probing)
         let currIndex = targetIndex;
         let probes = 0;
         let inserted = false;
@@ -172,10 +172,12 @@ export const useHashTable = () => {
             
             // Prepare for next loop
             state.buckets[currIndex].state = 'probing'; // Mark previous as probed
-            currIndex = (currIndex + 1) % state.tableSize;
             probes++;
+            currIndex = method === 'quadraticProbing'
+              ? (targetIndex + probes * probes) % state.tableSize
+              : (targetIndex + probes) % state.tableSize;
             
-            record(state, currIndex, null, `Moving to index ${currIndex}...`);
+            record(state, currIndex, null, `${method === 'quadraticProbing' ? `Quadratic (+${probes}²)` : 'Linear (+1)'} -> index ${currIndex}...`);
           }
         }
 
@@ -246,8 +248,10 @@ export const useHashTable = () => {
            }
 
            state.buckets[currIndex].state = 'probing';
-           currIndex = (currIndex + 1) % state.tableSize;
            probes++;
+           currIndex = method === 'quadraticProbing'
+             ? (targetIndex + probes * probes) % state.tableSize
+             : (targetIndex + probes) % state.tableSize;
         }
 
         if (!found) {
@@ -255,6 +259,101 @@ export const useHashTable = () => {
         }
       }
       return state;
+    });
+  }, [generateSteps, method, hash]);
+
+  const remove = useCallback((key: string) => {
+    generateSteps((initialState, record) => {
+      const state = {
+        ...initialState,
+        buckets: initialState.buckets.map(b => ({ ...b, items: [...b.items], state: 'default' as Bucket['state'] }))
+      };
+      const targetIndex = hash(key, state.tableSize);
+      record(state, targetIndex, null, `Deleting "${key}" (Hash: ${targetIndex})`);
+
+      if (method === 'chaining') {
+        const bucket = state.buckets[targetIndex];
+        bucket.state = 'active';
+        record(state, targetIndex, null, `Scanning chain at Bucket ${targetIndex}...`);
+        const idx = bucket.items.findIndex(i => i.key === key);
+        if (idx !== -1) {
+          bucket.items.splice(idx, 1);
+          state.itemsCount = Math.max(0, state.itemsCount - 1);
+          bucket.state = 'found';
+          record(state, targetIndex, null, `Removed "${key}" from Bucket ${targetIndex}.`);
+        } else {
+          bucket.state = 'collision';
+          record(state, targetIndex, null, `Key "${key}" not found.`);
+        }
+      } else {
+        let currIndex = targetIndex;
+        let probes = 0;
+        let removed = false;
+        while (probes < state.tableSize) {
+          state.buckets[currIndex].state = 'active';
+          record(state, currIndex, null, `Checking Bucket ${currIndex}...`);
+          if (state.buckets[currIndex].items.length === 0) break;
+          if (state.buckets[currIndex].items[0].key === key) {
+            state.buckets[currIndex].items = [];
+            state.itemsCount = Math.max(0, state.itemsCount - 1);
+            state.buckets[currIndex].state = 'found';
+            record(state, currIndex, null, `Deleted "${key}" from index ${currIndex}.`);
+            removed = true;
+            break;
+          }
+          state.buckets[currIndex].state = 'probing';
+          probes++;
+          currIndex = method === 'quadraticProbing'
+            ? (targetIndex + probes * probes) % state.tableSize
+            : (targetIndex + probes) % state.tableSize;
+        }
+        if (!removed) record(state, null, null, `"${key}" not found.`);
+      }
+      state.buckets.forEach(b => { if (b.state !== 'found') b.state = 'default'; });
+      return state;
+    });
+  }, [generateSteps, method, hash]);
+
+  const rehash = useCallback(() => {
+    generateSteps((initialState, record) => {
+      const allItems: HashItem[] = initialState.buckets.flatMap(b => b.items);
+      const nextSize = Math.min(24, initialState.tableSize * 2);
+      const nextState: HashState = {
+        buckets: Array.from({ length: nextSize }, (_, i) => ({ index: i, items: [], state: 'default' })),
+        itemsCount: 0,
+        tableSize: nextSize
+      };
+      record(nextState, null, null, `Rehashing: Resized table ${initialState.tableSize} -> ${nextSize} buckets.`);
+
+      for (const item of allItems) {
+        const targetIndex = hash(item.key, nextSize);
+        if (method === 'chaining') {
+          nextState.buckets[targetIndex].items.push(item);
+          nextState.buckets[targetIndex].state = 'found';
+          nextState.itemsCount++;
+          record(nextState, targetIndex, null, `Re-inserted "${item.key}" at bucket ${targetIndex}`);
+          nextState.buckets[targetIndex].state = 'default';
+        } else {
+          let currIndex = targetIndex;
+          let probes = 0;
+          while (probes < nextSize && nextState.buckets[currIndex].items.length > 0) {
+            probes++;
+            currIndex = method === 'quadraticProbing'
+              ? (targetIndex + probes * probes) % nextSize
+              : (targetIndex + probes) % nextSize;
+          }
+          if (probes < nextSize) {
+            nextState.buckets[currIndex].items.push(item);
+            nextState.buckets[currIndex].state = 'found';
+            nextState.itemsCount++;
+            record(nextState, currIndex, null, `Re-inserted "${item.key}" at index ${currIndex}`);
+            nextState.buckets[currIndex].state = 'default';
+          }
+        }
+      }
+
+      record(nextState, null, null, `Rehash complete! Load factor α = ${(nextState.itemsCount / nextSize).toFixed(2)}`);
+      return nextState;
     });
   }, [generateSteps, method, hash]);
 
@@ -278,6 +377,8 @@ export const useHashTable = () => {
     // Actions
     insert,
     search,
+    remove,
+    rehash,
     reset,
     
     // Playback

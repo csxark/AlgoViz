@@ -14,7 +14,7 @@ import { ControlPanel } from './components/ControlPanel';
 import { AlgorithmSelector } from './components/AlgorithmSelector';
 import { RaceMode } from './components/RaceMode';
 import { ConceptWindow } from '../../shared/components/ConceptWindow';
-import { CONCEPTS } from '../../shared/constants';
+import { CONCEPTS, ALGORITHM_CONCEPTS } from '../../shared/constants';
 
 interface SortingVisualizerProps {
   onBack: () => void;
@@ -40,7 +40,16 @@ export const SortingVisualizer: React.FC<SortingVisualizerProps> = ({ onBack }) 
 
   const { generateSteps } = useSortingAlgorithms();
   const { playTone, playCompletion } = useSortingAudio();
-  const conceptData = CONCEPTS['sorting'];
+  const conceptData = ALGORITHM_CONCEPTS[`sorting:${selectedAlg}`] || CONCEPTS['sorting'];
+  const maxValue = Math.max(...initialArray, 100);
+  const currentSortStep = steps[currentStepIndex];
+  const activePseudoLine = currentSortStep
+    ? currentSortStep.swapping.length > 0
+      ? 3
+      : currentSortStep.comparing.length > 0
+        ? 2
+        : 0
+    : undefined;
 
   useEffect(() => { generateArray('random'); }, []);
 
@@ -109,7 +118,7 @@ export const SortingVisualizer: React.FC<SortingVisualizerProps> = ({ onBack }) 
       <Header />
       <MobileLandscapeAlert />
 
-      <div className="flex-1 flex flex-col lg:flex-row pt-16 lg:h-screen lg:overflow-hidden">
+      <div className="flex-1 flex flex-col lg:flex-row pt-24 lg:h-screen lg:overflow-hidden">
         <main className="flex-1 flex flex-col relative min-h-[calc(100vh-4rem)] lg:min-h-0 lg:h-auto overflow-y-auto lg:overflow-hidden">
           
           <div className="p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between border-b border-gray-800 bg-gray-900/50 backdrop-blur gap-4 shrink-0 z-10">
@@ -150,10 +159,16 @@ export const SortingVisualizer: React.FC<SortingVisualizerProps> = ({ onBack }) 
             <div className="flex-1 p-4 overflow-hidden relative flex flex-col">
               {mode === 'single' ? (
                 <div className="flex-1 bg-gray-950/50 rounded-xl border border-gray-800 relative p-4 flex flex-col">
-                  {steps[currentStepIndex] && <SortingBars step={steps[currentStepIndex]} maxValue={100} />}
+                  {steps[currentStepIndex] && (
+                    <div className="flex items-center justify-between mb-2 px-2 text-xs font-mono">
+                      <span className="text-[#00f5ff]/80 truncate">{steps[currentStepIndex].description || 'Ready'}</span>
+                      <span className="text-white/40 shrink-0 ml-4">Step {currentStepIndex + 1} / {steps.length}</span>
+                    </div>
+                  )}
+                  {steps[currentStepIndex] && <SortingBars step={steps[currentStepIndex]} maxValue={maxValue} />}
                 </div>
               ) : (
-                <RaceMode algorithms={raceAlgos} steps={raceSteps} currentIndices={raceIndices} maxValue={100} />
+                <RaceMode algorithms={raceAlgos} steps={raceSteps} currentIndices={raceIndices} maxValue={maxValue} />
               )}
             </div>
 
@@ -163,7 +178,7 @@ export const SortingVisualizer: React.FC<SortingVisualizerProps> = ({ onBack }) 
           </div>
         </main>
 
-        <ConceptWindow isOpen={isConceptOpen} onClose={() => setIsConceptOpen(false)} title="Sorting" concept={conceptData.concept} pseudocode={conceptData.pseudocode} />
+        <ConceptWindow isOpen={isConceptOpen} onClose={() => setIsConceptOpen(false)} title="Sorting" concept={conceptData.concept} pseudocode={conceptData.pseudocode} activeLine={activePseudoLine} />
         {/* <ChatPanel context="Sorting Algorithms complexity O(n log n)." /> */}
       </div>
     </div>

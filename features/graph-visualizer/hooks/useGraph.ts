@@ -34,6 +34,8 @@ export const useGraph = () => {
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
+  const [activeAlgorithm, setActiveAlgorithm] = useState<AlgorithmType>('bfs');
+  const [isDirected, setIsDirected] = useState(false);
   const timerRef = useRef<number | null>(null);
 
   // --- Graph Manipulation ---
@@ -58,7 +60,9 @@ export const useGraph = () => {
 
   const toggleEdge = (sourceId: string, targetId: string) => {
     const existingEdge = edges.find(
-      e => (e.source === sourceId && e.target === targetId) || (e.source === targetId && e.target === sourceId)
+      e => isDirected
+        ? (e.source === sourceId && e.target === targetId)
+        : ((e.source === sourceId && e.target === targetId) || (e.source === targetId && e.target === sourceId))
     );
 
     if (existingEdge) {
@@ -81,6 +85,7 @@ export const useGraph = () => {
     algoType: AlgorithmType, 
     startNodeId: string
   ) => {
+    setActiveAlgorithm(algoType);
     const newSteps: AlgorithmStep[] = [];
     
     const record = (
@@ -88,7 +93,7 @@ export const useGraph = () => {
       currentEdges: GraphEdge[], 
       structure: StructureState, 
       message: string,
-      structureType: 'queue' | 'stack' | 'table' = 'queue'
+      structureType: 'queue' | 'stack' | 'table' | 'mst' | 'order' = 'queue'
     ) => {
       newSteps.push({
         graphState: { 
@@ -123,7 +128,7 @@ export const useGraph = () => {
         currNode.state = 'visited';
 
         const neighbors = currentEdges
-          .filter(e => e.source === currId || e.target === currId)
+          .filter(e => isDirected ? e.source === currId : (e.source === currId || e.target === currId))
           .map(e => {
             const neighborId = e.source === currId ? e.target : e.source;
             return { id: neighborId, edgeId: e.id };
@@ -160,7 +165,7 @@ export const useGraph = () => {
           currNode.state = 'visited';
 
           const neighbors = currentEdges
-            .filter(e => e.source === currId || e.target === currId)
+            .filter(e => isDirected ? e.source === currId : (e.source === currId || e.target === currId))
             .map(e => e.source === currId ? e.target : e.source);
 
           let added = false;
@@ -200,7 +205,7 @@ export const useGraph = () => {
         currNode.state = 'visited';
 
         const neighbors = currentEdges
-          .filter(e => e.source === currId || e.target === currId)
+          .filter(e => isDirected ? e.source === currId : (e.source === currId || e.target === currId))
           .map(e => ({ 
              id: e.source === currId ? e.target : e.source, 
              weight: e.weight,
@@ -223,6 +228,252 @@ export const useGraph = () => {
         }
       }
       record(currentNodes, currentEdges, [], "Shortest paths calculated", 'table');
+    }
+
+    if (algoType === 'prim') {
+      const inMST = new Set<string>([startNodeId]);
+      const mstList: DijkstraTableItem[] = [];
+      let totalWeight = 0;
+      startNode.state = 'start';
+      record(currentNodes, currentEdges, mstList, `Prim's MST starting from ${startNode.label}`, 'mst');
+
+      while (inMST.size < currentNodes.length) {
+        let minEdge: GraphEdge | null = null;
+        let nextNodeId: string | null = null;
+
+        for (const e of currentEdges) {
+          const sIn = inMST.has(e.source);
+          const tIn = inMST.has(e.target);
+          if (sIn !== tIn) {
+            if (!minEdge || e.weight < minEdge.weight) {
+              minEdge = e;
+              nextNodeId = sIn ? e.target : e.source;
+            }
+          }
+        }
+
+        if (!minEdge || !nextNodeId) break;
+
+        minEdge.state = 'traversed';
+        const targetNode = currentNodes.find(n => n.id === nextNodeId)!;
+        targetNode.state = 'current';
+        record(currentNodes, currentEdges, mstList, `Checking min cut edge (${minEdge.source}-${minEdge.target}, w=${minEdge.weight})`, 'mst');
+
+        inMST.add(nextNodeId);
+        minEdge.state = 'path';
+        targetNode.state = 'visited';
+        totalWeight += minEdge.weight;
+        const sLabel = currentNodes.find(n => n.id === minEdge.source)?.label || minEdge.source;
+        const tLabel = currentNodes.find(n => n.id === minEdge.target)?.label || minEdge.target;
+        mstList.push({ id: `${sLabel} - ${tLabel}`, dist: minEdge.weight });
+        record(currentNodes, currentEdges, mstList, `Added edge ${sLabel}-${tLabel} (Total MST: ${totalWeight})`, 'mst');
+      }
+      record(currentNodes, currentEdges, mstList, `Prim's MST Complete! Total Weight: ${totalWeight}`, 'mst');
+    }
+
+    if (algoType === 'kruskal') {
+      const parent: Record<string, string> = {};
+      currentNodes.forEach(n => { parent[n.id] = n.id; });
+      const find = (x: string): string => {
+        if (parent[x] !== x) parent[x] = find(parent[x]);
+        return parent[x];
+      };
+      const union = (a: string, b: string) => {
+        const ra = find(a);
+        const rb = find(b);
+        if (ra !== rb) parent[ra] = rb;
+      };
+
+      const sortedEdges = [...currentEdges].sort((a, b) => a.weight - b.weight);
+      const mstList: DijkstraTableItem[] = [];
+      let totalWeight = 0;
+
+      record(currentNodes, currentEdges, mstList, `Sorted ${sortedEdges.length} edges by ascending weight`, 'mst');
+
+      for (const edge of sortedEdges) {
+        const eRef = currentEdges.find(e => e.id === edge.id)!;
+        const sNode = currentNodes.find(n => n.id === edge.source)!;
+        const tNode = currentNodes.find(n => n.id === edge.target)!;
+        eRef.state = 'traversed';
+        record(currentNodes, currentEdges, mstList, `Inspecting edge ${sNode.label}-${tNode.label} (w=${edge.weight})`, 'mst');
+
+        if (find(edge.source) !== find(edge.target)) {
+          union(edge.source, edge.target);
+          eRef.state = 'path';
+          sNode.state = 'visited';
+          tNode.state = 'visited';
+          totalWeight += edge.weight;
+          mstList.push({ id: `${sNode.label} - ${tNode.label}`, dist: edge.weight });
+          record(currentNodes, currentEdges, mstList, `Accepted ${sNode.label}-${tNode.label} (Total MST: ${totalWeight})`, 'mst');
+        } else {
+          eRef.state = 'default';
+          record(currentNodes, currentEdges, mstList, `Skipped ${sNode.label}-${tNode.label} (would form cycle)`, 'mst');
+        }
+      }
+      record(currentNodes, currentEdges, mstList, `Kruskal's MST Complete! Total Weight: ${totalWeight}`, 'mst');
+    }
+
+    if (algoType === 'bellman-ford') {
+      startNode.distance = 0;
+      startNode.state = 'start';
+      const distSnapshot = (): DijkstraTableItem[] =>
+        currentNodes.map(n => ({ id: n.label, dist: n.distance ?? Infinity }));
+
+      record(currentNodes, currentEdges, distSnapshot(), `Bellman-Ford: dist[${startNode.label}] = 0`, 'table');
+
+      const directedEdges = isDirected
+        ? currentEdges
+        : currentEdges.flatMap(e => [
+            { ...e, u: e.source, v: e.target },
+            { ...e, u: e.target, v: e.source }
+          ]);
+
+      const V = currentNodes.length;
+      for (let iter = 1; iter <= V - 1; iter++) {
+        let updated = false;
+        for (const e of directedEdges) {
+          const uId = 'u' in e ? (e as any).u : e.source;
+          const vId = 'v' in e ? (e as any).v : e.target;
+          const uNode = currentNodes.find(n => n.id === uId)!;
+          const vNode = currentNodes.find(n => n.id === vId)!;
+          const eRef = currentEdges.find(edge => edge.id === e.id)!;
+
+          if ((uNode.distance ?? Infinity) !== Infinity && (uNode.distance! + e.weight) < (vNode.distance ?? Infinity)) {
+            vNode.distance = uNode.distance! + e.weight;
+            vNode.state = 'visited';
+            eRef.state = 'path';
+            updated = true;
+            record(currentNodes, currentEdges, distSnapshot(), `Pass ${iter}: Relaxed ${uNode.label}->${vNode.label} (dist=${vNode.distance})`, 'table');
+          }
+        }
+        if (!updated) break;
+      }
+
+      // Negative cycle check
+      let hasNegCycle = false;
+      for (const e of directedEdges) {
+        const uId = 'u' in e ? (e as any).u : e.source;
+        const vId = 'v' in e ? (e as any).v : e.target;
+        const uNode = currentNodes.find(n => n.id === uId)!;
+        const vNode = currentNodes.find(n => n.id === vId)!;
+        if ((uNode.distance ?? Infinity) !== Infinity && (uNode.distance! + e.weight) < (vNode.distance ?? Infinity)) {
+          hasNegCycle = true;
+          break;
+        }
+      }
+      record(
+        currentNodes,
+        currentEdges,
+        distSnapshot(),
+        hasNegCycle ? 'Negative weight cycle detected!' : 'Bellman-Ford Shortest Paths Complete',
+        'table'
+      );
+    }
+
+    if (algoType === 'toposort') {
+      const indeg: Record<string, number> = {};
+      currentNodes.forEach(n => { indeg[n.id] = 0; });
+      currentEdges.forEach(e => { indeg[e.target] = (indeg[e.target] || 0) + 1; });
+
+      const queue: string[] = currentNodes.filter(n => indeg[n.id] === 0).map(n => n.id);
+      const order: string[] = [];
+      queue.forEach(id => {
+        const n = currentNodes.find(x => x.id === id);
+        if (n) n.state = 'queued';
+      });
+      record(currentNodes, currentEdges, queue.map(id => currentNodes.find(n => n.id === id)?.label || id), `Kahn's Init: ${queue.length} node(s) with in-degree 0`, 'order');
+
+      while (queue.length > 0) {
+        const uId = queue.shift()!;
+        const uNode = currentNodes.find(n => n.id === uId)!;
+        uNode.state = 'visited';
+        order.push(uNode.label);
+        record(currentNodes, currentEdges, [...order], `Popped ${uNode.label} -> Order: [${order.join(' → ')}]`, 'order');
+
+        for (const e of currentEdges.filter(edge => edge.source === uId)) {
+          e.state = 'path';
+          indeg[e.target]--;
+          if (indeg[e.target] === 0) {
+            queue.push(e.target);
+            const vNode = currentNodes.find(n => n.id === e.target)!;
+            vNode.state = 'queued';
+            record(currentNodes, currentEdges, [...order], `In-degree of ${vNode.label} reached 0 -> queued`, 'order');
+          }
+        }
+      }
+
+      const msg = order.length === currentNodes.length
+        ? `Topological Order: ${order.join(' → ')}`
+        : 'Cycle detected! Full topological ordering impossible.';
+      record(currentNodes, currentEdges, order, msg, 'order');
+    }
+
+    if (algoType === 'cycle') {
+      if (isDirected) {
+        const color: Record<string, 0 | 1 | 2> = {};
+        currentNodes.forEach(n => { color[n.id] = 0; });
+        let foundCycle = false;
+
+        const dfsDir = (uId: string) => {
+          if (foundCycle) return;
+          color[uId] = 1;
+          const uNode = currentNodes.find(n => n.id === uId)!;
+          uNode.state = 'current';
+          record(currentNodes, currentEdges, Object.keys(color).filter(k => color[k] === 1), `Exploring ${uNode.label} (GRAY / active recursion)`, 'stack');
+
+          for (const e of currentEdges.filter(edge => edge.source === uId)) {
+            const vId = e.target;
+            const vNode = currentNodes.find(n => n.id === vId)!;
+            if (color[vId] === 1) {
+              e.state = 'path';
+              vNode.state = 'target';
+              foundCycle = true;
+              record(currentNodes, currentEdges, [uNode.label, vNode.label], `Back-edge ${uNode.label} -> ${vNode.label}: CYCLE DETECTED!`, 'stack');
+              return;
+            }
+            if (color[vId] === 0) {
+              e.state = 'traversed';
+              dfsDir(vId);
+            }
+          }
+          color[uId] = 2;
+          uNode.state = 'visited';
+        };
+
+        for (const n of currentNodes) {
+          if (color[n.id] === 0 && !foundCycle) dfsDir(n.id);
+        }
+        record(currentNodes, currentEdges, [], foundCycle ? 'Directed Cycle Confirmed!' : 'Acyclic Directed Graph (DAG)', 'stack');
+      } else {
+        const parent: Record<string, string> = {};
+        currentNodes.forEach(n => { parent[n.id] = n.id; });
+        const find = (x: string): string => (parent[x] === x ? x : (parent[x] = find(parent[x])));
+        let foundCycle = false;
+
+        for (const e of currentEdges) {
+          const s = currentNodes.find(n => n.id === e.source)!;
+          const t = currentNodes.find(n => n.id === e.target)!;
+          e.state = 'traversed';
+          const rs = find(e.source);
+          const rt = find(e.target);
+          if (rs === rt) {
+            e.state = 'path';
+            s.state = 'target';
+            t.state = 'target';
+            foundCycle = true;
+            record(currentNodes, currentEdges, [s.label, t.label], `Edge ${s.label}-${t.label} connects same component: CYCLE DETECTED!`, 'stack');
+            break;
+          } else {
+            parent[rs] = rt;
+            s.state = 'visited';
+            t.state = 'visited';
+            record(currentNodes, currentEdges, [s.label, t.label], `Union(${s.label}, ${t.label}) — no cycle yet`, 'stack');
+          }
+        }
+        if (!foundCycle) {
+          record(currentNodes, currentEdges, [], 'No cycles found (Forest / Tree)', 'stack');
+        }
+      }
     }
 
     setSteps(newSteps);
@@ -346,9 +597,26 @@ export const useGraph = () => {
     setSelectedNodeId(null);
   };
 
-  const loadPreset = (type: 'social' | 'map' | 'tree') => {
+  const loadPreset = (type: 'social' | 'map' | 'tree' | 'dag') => {
     reset();
-    if (type === 'tree') {
+    if (type === 'dag') {
+      setIsDirected(true);
+      setNodes([
+        { id: 'A', label: 'A', x: 120, y: 120, state: 'default' },
+        { id: 'B', label: 'B', x: 120, y: 300, state: 'default' },
+        { id: 'C', label: 'C', x: 290, y: 120, state: 'default' },
+        { id: 'D', label: 'D', x: 290, y: 300, state: 'default' },
+        { id: 'E', label: 'E', x: 460, y: 210, state: 'default' },
+      ]);
+      setEdges([
+        { id: 'd1', source: 'A', target: 'C', weight: 2, state: 'default' },
+        { id: 'd2', source: 'B', target: 'C', weight: 3, state: 'default' },
+        { id: 'd3', source: 'B', target: 'D', weight: 1, state: 'default' },
+        { id: 'd4', source: 'C', target: 'E', weight: 4, state: 'default' },
+        { id: 'd5', source: 'D', target: 'E', weight: 2, state: 'default' },
+      ]);
+    } else if (type === 'tree') {
+      setIsDirected(false);
       setNodes([
         { id: '1', label: 'Root', x: 250, y: 50, state: 'default' },
         { id: '2', label: 'L', x: 150, y: 150, state: 'default' },
@@ -363,6 +631,7 @@ export const useGraph = () => {
         { id: 'e4', source: '2', target: '5', weight: 1, state: 'default' }
       ]);
     } else {
+      setIsDirected(false);
       setNodes(INITIAL_NODES);
       setEdges(INITIAL_EDGES);
     }
@@ -380,6 +649,9 @@ export const useGraph = () => {
     currentStepIndex,
     totalSteps: steps.length,
     currentStep,
+    activeAlgorithm,
+    isDirected,
+    setIsDirected: (d: boolean) => { reset(); setIsDirected(d); },
     speed,
     setSpeed,
     handlers: {

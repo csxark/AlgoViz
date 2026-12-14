@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { ArrowLeft } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ArrowLeft, BookOpen } from 'lucide-react';
 import { useSegmentTree } from './hooks/useSegmentTree';
 import { SegmentTreeCanvas } from './components/SegmentTreeCanvas';
 import { ControlPanel } from './components/ControlPanel';
@@ -8,6 +8,8 @@ import { Button } from '../../shared/components/Button';
 import { Header } from '../../shared/components/Header';
 import { ChatPanel } from '../ai-tutor/ChatPanel';
 import { MobileLandscapeAlert } from '../../shared/components/MobileLandscapeAlert';
+import { ConceptWindow } from '../../shared/components/ConceptWindow';
+import { CONCEPTS } from '../../shared/constants';
 
 interface SegmentTreeVisualizerProps {
   onBack: () => void;
@@ -29,6 +31,9 @@ export const SegmentTreeVisualizer: React.FC<SegmentTreeVisualizerProps> = ({ on
     lastQueryResult
   } = useSegmentTree();
 
+  const [isConceptOpen, setIsConceptOpen] = useState(false);
+  const conceptData = CONCEPTS['segment-tree'];
+
   useEffect(() => {
     generateArray(8);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -39,7 +44,7 @@ export const SegmentTreeVisualizer: React.FC<SegmentTreeVisualizerProps> = ({ on
       <Header />
       <MobileLandscapeAlert />
       
-      <div className="flex-1 flex flex-col lg:flex-row pt-16 lg:h-screen lg:overflow-hidden">
+      <div className="flex-1 flex flex-col lg:flex-row pt-24 lg:h-screen lg:overflow-hidden">
         
         {/* Main Content */}
         <main className="flex-1 flex flex-col relative min-h-[calc(100vh-4rem)] lg:min-h-0 lg:h-auto overflow-y-auto lg:overflow-hidden">
@@ -52,6 +57,15 @@ export const SegmentTreeVisualizer: React.FC<SegmentTreeVisualizerProps> = ({ on
               </Button>
               <h1 className="text-xl sm:text-2xl font-bold">Segment Tree</h1>
             </div>
+            <button 
+              onClick={() => setIsConceptOpen(!isConceptOpen)}
+              className={`flex items-center space-x-2 px-4 py-2 rounded-full border transition-all ${
+                isConceptOpen ? 'bg-[#00f5ff] text-black border-[#00f5ff]' : 'bg-white/5 border-white/10 text-[#00f5ff]/70 hover:bg-white/10'
+              }`}
+            >
+              <BookOpen className="w-4 h-4" />
+              <span className="text-[10px] font-black uppercase tracking-widest">Logic Docs</span>
+            </button>
           </div>
 
           <div className="flex-1 flex flex-col bg-gray-900 relative">
@@ -83,6 +97,14 @@ export const SegmentTreeVisualizer: React.FC<SegmentTreeVisualizerProps> = ({ on
 
           </div>
         </main>
+
+        <ConceptWindow
+          isOpen={isConceptOpen}
+          onClose={() => setIsConceptOpen(false)}
+          title="Segment Tree"
+          concept={conceptData.concept}
+          pseudocode={conceptData.pseudocode}
+        />
 
         {/* <ChatPanel 
           context={`Segment Tree. Type: ${queryType.toUpperCase()}. Operations: Range Query O(log n), Range Update O(log n) using Lazy Propagation. Structure: Complete Binary Tree. Leaves = Array Elements.`}

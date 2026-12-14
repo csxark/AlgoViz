@@ -24,7 +24,7 @@ export const DOC_DB: Record<string, DocContent> = {
     id: 'binary-search',
     title: 'Binary Search',
     theory: 'Binary Search is the most efficient algorithm for finding an item from a sorted list of items. It works by repeatedly dividing in half the portion of the list that could contain the item, until you have narrowed the possible locations to just one. Unlike Linear Search (O(n)), Binary Search reduces the search space logarithmically, making it feasible for massive datasets.',
-    operations: ['Standard Search', 'Lower Bound', 'Upper Bound', 'Search in Rotated Array'],
+    operations: ['Standard Search', 'Lower Bound', 'Upper Bound', 'Jump Search', 'Linear Search'],
     complexity: { time: 'O(log n)', space: 'O(1)' },
     snippets: [
       { 
@@ -256,7 +256,7 @@ int dequeue() {
     id: 'linked-list',
     title: 'Linked List',
     theory: 'A Linked List is a linear collection of data elements whose order is not given by their physical placement in memory. Instead, each element points to the next. It is a dynamic data structure, meaning it can grow and shrink at runtime without reallocating the entire structure. The downside is sequential access (O(n)) rather than random access (O(1)).',
-    operations: ['Insert Head', 'Insert Tail', 'Delete Node', 'Reverse List', 'Detect Cycle'],
+    operations: ['Insert Head', 'Insert Tail', 'Search Node', 'Delete Node', 'Reverse List', 'Find Middle'],
     complexity: { time: 'O(n) search', space: 'O(n)' },
     snippets: [
       { 
@@ -349,7 +349,7 @@ void append(struct Node** head_ref, int new_data) {
     id: 'binary-tree',
     title: 'Binary Tree',
     theory: 'A Binary Tree is a hierarchical data structure in which each node has at most two children, referred to as the left child and the right child. It is the basis for Binary Search Trees (BST), Heaps, and Syntax Trees. Traversal refers to the process of visiting each node in the tree exactly once (In-order, Pre-order, Post-order).',
-    operations: ['Insert', 'In-Order Traversal', 'Pre-Order Traversal', 'Post-Order Traversal', 'Height'],
+    operations: ['Insert', 'Search', 'Delete', 'In-Order Traversal', 'Pre-Order Traversal', 'Post-Order Traversal', 'Level-Order BFS'],
     complexity: { time: 'O(n) traverse', space: 'O(h)' },
     snippets: [
       { 
@@ -575,7 +575,7 @@ void heapify(int arr[], int n, int i) {
     id: 'graph',
     title: 'Graph (BFS/DFS)',
     theory: 'A Graph is a non-linear data structure consisting of nodes (vertices) and edges. Graphs can be directed or undirected, weighted or unweighted. They model complex relationships like social networks, maps, and internet routing. Traversal algorithms like Breadth-First Search (BFS) explores neighbors first, while Depth-First Search (DFS) explores as far as possible along each branch.',
-    operations: ['Add Edge', 'BFS Traversal', 'DFS Traversal', 'Detect Cycle'],
+    operations: ['BFS Traversal', 'DFS Traversal', 'Dijkstra Shortest Path', 'Prim’s MST', 'Kruskal’s MST'],
     complexity: { time: 'O(V + E)', space: 'O(V)' },
     snippets: [
       { 
@@ -668,7 +668,7 @@ def bfs(graph, start):
     id: 'hash-table',
     title: 'Hash Table',
     theory: 'A Hash Table implements an associative array abstract data type, a structure that can map keys to values. A hash function computes an index into an array of buckets or slots, from which the desired value can be found. It offers O(1) average time complexity for lookups, making it the go-to structure for caching, indexing, and frequency counting.',
-    operations: ['Insert (Put)', 'Search (Get)', 'Delete', 'Handle Collision'],
+    operations: ['Insert (Put)', 'Search (Get)', 'Delete', 'Chaining & Probing', 'Rehash'],
     complexity: { time: 'O(1) Avg', space: 'O(n)' },
     snippets: [
       { 
@@ -847,7 +847,7 @@ void insert(struct TrieNode *root, const char *key) {
     id: 'sorting',
     title: 'Sorting Algorithms',
     theory: 'Sorting is the process of arranging data in a specific order. Efficient sorting is critical for optimizing other algorithms (like Binary Search). "QuickSort" and "MergeSort" are O(n log n) Divide and Conquer algorithms. QuickSort is generally faster in practice (better cache locality) but has a worst-case of O(n²), while MergeSort is stable and guaranteed O(n log n).',
-    operations: ['Quick Sort Partition', 'Merge Sort', 'Bubble Sort', 'Insertion Sort'],
+    operations: ['Quick Sort', 'Merge Sort', 'Heap Sort', 'Shell Sort', 'Radix Sort', 'Bubble / Selection / Insertion'],
     complexity: { time: 'O(n log n)', space: 'O(log n)' },
     snippets: [
       { 
@@ -934,7 +934,7 @@ int partition (int arr[], int low, int high) {
     id: 'dp',
     title: 'Dynamic Programming',
     theory: 'Dynamic Programming (DP) is a method for solving complex problems by breaking them down into simpler subproblems. It is applicable when the problem has "Overlapping Subproblems" and "Optimal Substructure". There are two approaches: Memoization (Top-Down) and Tabulation (Bottom-Up). Classic examples include the Fibonacci sequence and the Knapsack problem.',
-    operations: ['Memoization', 'Tabulation', 'State Transition', 'Space Optimization'],
+    operations: ['LCS', '0/1 Knapsack', 'Edit Distance', 'Coin Change', 'Fibonacci'],
     complexity: { time: 'O(n*W) Knapsack', space: 'O(n*W)' },
     snippets: [
       { 
@@ -1089,7 +1089,7 @@ void build(int node, int start, int end) {
     id: 'pathfinding',
     title: 'Pathfinding (Dijkstra)',
     theory: 'Pathfinding algorithms are designed to find the shortest route between two nodes in a graph. Dijkstra’s Algorithm is the gold standard for finding the shortest path from a starting node to all other nodes in a graph with non-negative edge weights. It uses a Priority Queue to always explore the nearest unvisited node first.',
-    operations: ['Relax Edge', 'Extract Min', 'Update Distance', 'Reconstruct Path'],
+    operations: ['Dijkstra', 'A* Search', 'Greedy Best-First', 'Bidirectional BFS', 'BFS / DFS', 'Recursive Maze'],
     complexity: { time: 'O(E + V log V)', space: 'O(V)' },
     snippets: [
       { 
@@ -1182,7 +1182,7 @@ void dijkstra(int graph[V][V], int src) {
     id: 'matrix',
     title: 'Matrix Operations',
     theory: 'A Matrix is a 2D array of numbers arranged in rows and columns. Matrices are fundamental in computer graphics (transformations), graph representation (adjacency matrices), and dynamic programming (grid problems). A key operation is Traversal, where every element is visited, or Transposition, where rows are swapped with columns.',
-    operations: ['Transpose', 'Rotate 90°', 'Spiral Traversal', 'Diagonal Sum'],
+    operations: ['Spiral Traversal', 'Wave Traversal', 'Diagonal Traversal', 'Rotate 90°', 'Transpose', 'Set Zeros', 'Staircase Search'],
     complexity: { time: 'O(R * C)', space: 'O(1) in-place' },
     snippets: [
       { 
@@ -1291,6 +1291,515 @@ int orientation(struct Point p, struct Point q, struct Point r) {
     if (val == 0) return 0; 
     return (val > 0)? 1: 2; 
 }` 
+      }
+    ]
+  },
+  'red-black-tree': {
+    id: 'red-black-tree',
+    title: 'Red-Black Tree',
+    theory: 'A Red-Black Tree is a self-balancing Binary Search Tree where each node carries a color bit (RED or BLACK). It guarantees O(log n) height by enforcing five invariants: root is black, no two adjacent red nodes exist, and every path from any node to its descendant NULL leaves contains the same number of black nodes.',
+    operations: ['Insert & Fixup', 'Recoloring (Red Uncle)', 'Left/Right Rotations', 'Search'],
+    complexity: { time: 'O(log n)', space: 'O(n)' },
+    snippets: [
+      {
+        language: 'python',
+        code: `class RBNode:
+    def __init__(self, val, color="RED"):
+        self.val = val
+        self.color = color
+        self.left = self.right = self.parent = None
+
+def fix_insert(root, z):
+    while z.parent and z.parent.color == "RED":
+        gp = z.parent.parent
+        uncle = gp.right if z.parent == gp.left else gp.left
+        if uncle and uncle.color == "RED":
+            z.parent.color = uncle.color = "BLACK"
+            gp.color = "RED"
+            z = gp
+        else:
+            # Perform rotation + recolor
+            break
+    root.color = "BLACK"`
+      },
+      {
+        language: 'cpp',
+        code: `enum Color { RED, BLACK };
+struct RBNode {
+    int val; Color color;
+    RBNode *left, *right, *parent;
+};
+
+void fixInsert(RBNode*& root, RBNode* z) {
+    while (z != root && z->parent->color == RED) {
+        RBNode* gp = z->parent->parent;
+        RBNode* uncle = (z->parent == gp->left) ? gp->right : gp->left;
+        if (uncle && uncle->color == RED) {
+            z->parent->color = uncle->color = BLACK;
+            gp->color = RED;
+            z = gp;
+        } else {
+            // Rotate & recolor based on LL/LR/RR/RL
+            break;
+        }
+    }
+    root->color = BLACK;
+}`
+      },
+      {
+        language: 'java',
+        code: `void fixInsert(RBNode z) {
+    while (z != root && z.parent.color == RED) {
+        RBNode gp = z.parent.parent;
+        RBNode uncle = (z.parent == gp.left) ? gp.right : gp.left;
+        if (uncle != null && uncle.color == RED) {
+            z.parent.color = BLACK;
+            uncle.color = BLACK;
+            gp.color = RED;
+            z = gp;
+        } else {
+            // Perform rotation & recolor
+            break;
+        }
+    }
+    root.color = BLACK;
+}`
+      },
+      {
+        language: 'c',
+        code: `// Red-Black Invariants:
+// 1. Every node is RED or BLACK
+// 2. Root is always BLACK
+// 3. No RED node has a RED child
+// 4. Every root-to-NIL path has equal BLACK count`
+      }
+    ]
+  },
+  'b-tree': {
+    id: 'b-tree',
+    title: 'B-Tree (2-3-4 Tree)',
+    theory: 'A B-Tree is a self-balancing multi-way search tree designed to minimize disk reads in databases and filesystems. Unlike binary trees, each B-Tree node holds multiple sorted keys and branches to multiple children. When a node reaches capacity (2t - 1 keys), it splits around its median key and promotes it upward.',
+    operations: ['Insert Key', 'Preemptive Split', 'Search Multi-Way', 'Sorted / Random Build'],
+    complexity: { time: 'O(log n)', space: 'O(n)' },
+    snippets: [
+      {
+        language: 'python',
+        code: `class BTreeNode:
+    def __init__(self, leaf=True):
+        self.keys = []
+        self.children = []
+        self.leaf = leaf
+
+def search(node, k):
+    i = 0
+    while i < len(node.keys) and k > node.keys[i]:
+        i += 1
+    if i < len(node.keys) and node.keys[i] == k:
+        return True
+    return False if node.leaf else search(node.children[i], k)`
+      },
+      {
+        language: 'cpp',
+        code: `bool searchBTree(BTreeNode* node, int k) {
+    int i = 0;
+    while (i < (int)node->keys.size() && k > node->keys[i]) i++;
+    if (i < (int)node->keys.size() && node->keys[i] == k) return true;
+    if (node->leaf) return false;
+    return searchBTree(node->children[i], k);
+}`
+      },
+      {
+        language: 'java',
+        code: `boolean search(BTreeNode node, int k) {
+    int i = 0;
+    while (i < node.keys.size() && k > node.keys.get(i)) i++;
+    if (i < node.keys.size() && node.keys.get(i) == k) return true;
+    if (node.leaf) return false;
+    return search(node.children.get(i), k);
+}`
+      },
+      {
+        language: 'c',
+        code: `int searchBTree(struct BTreeNode* node, int k) {
+    int i = 0;
+    while (i < node->n && k > node->keys[i]) i++;
+    if (i < node->n && node->keys[i] == k) return 1;
+    if (node->leaf) return 0;
+    return searchBTree(node->children[i], k);
+}`
+      }
+    ]
+  },
+  'fenwick-tree': {
+    id: 'fenwick-tree',
+    title: 'Fenwick Tree (BIT)',
+    theory: 'A Fenwick Tree (Binary Indexed Tree) is a compact 1-indexed array structure that supports prefix sum queries and point updates in O(log n) time and O(n) space. It works by isolating the lowest set bit (i & -i) to jump across power-of-two responsibility ranges.',
+    operations: ['Point Update (+delta)', 'Prefix Sum Query', 'Range Sum [L..R]', 'Bitwise LSB Jump'],
+    complexity: { time: 'O(log n) per op', space: 'O(n)' },
+    snippets: [
+      {
+        language: 'python',
+        code: `class FenwickTree:
+    def __init__(self, n):
+        self.bit = [0] * (n + 1)
+
+    def update(self, i, delta):
+        while i < len(self.bit):
+            self.bit[i] += delta
+            i += i & -i
+
+    def query(self, i):
+        s = 0
+        while i > 0:
+            s += self.bit[i]
+            i -= i & -i
+        return s`
+      },
+      {
+        language: 'cpp',
+        code: `struct Fenwick {
+    vector<int> bit;
+    Fenwick(int n) : bit(n + 1, 0) {}
+    void update(int i, int delta) {
+        for (; i < (int)bit.size(); i += i & -i) bit[i] += delta;
+    }
+    int query(int i) {
+        int sum = 0;
+        for (; i > 0; i -= i & -i) sum += bit[i];
+        return sum;
+    }
+};`
+      },
+      {
+        language: 'java',
+        code: `class FenwickTree {
+    int[] bit;
+    FenwickTree(int n) { bit = new int[n + 1]; }
+    void update(int i, int delta) {
+        for (; i < bit.length; i += i & -i) bit[i] += delta;
+    }
+    int query(int i) {
+        int sum = 0;
+        for (; i > 0; i -= i & -i) sum += bit[i];
+        return sum;
+    }
+}`
+      },
+      {
+        language: 'c',
+        code: `void updateBIT(int* bit, int n, int i, int delta) {
+    for (; i <= n; i += i & -i) bit[i] += delta;
+}
+int queryBIT(int* bit, int i) {
+    int sum = 0;
+    for (; i > 0; i -= i & -i) sum += bit[i];
+    return sum;
+}`
+      }
+    ]
+  },
+  'union-find': {
+    id: 'union-find',
+    title: 'Disjoint Set (Union-Find)',
+    theory: 'Disjoint Set Union (DSU) maintains a partition of elements into disjoint sets represented as parent-pointer trees. Combining Union by Rank (attaching shallower trees under deeper roots) with Path Compression (flattening paths during Find) yields amortized O(α(n)) — practically constant time.',
+    operations: ['Union by Rank', 'Find with Path Compression', 'Connected Check', 'Component Count'],
+    complexity: { time: 'O(α(n)) ≈ O(1)', space: 'O(n)' },
+    snippets: [
+      {
+        language: 'python',
+        code: `class UnionFind:
+    def __init__(self, n):
+        self.parent = list(range(n))
+        self.rank = [0] * n
+
+    def find(self, x):
+        if self.parent[x] != x:
+            self.parent[x] = self.find(self.parent[x])
+        return self.parent[x]
+
+    def union(self, a, b):
+        ra, rb = self.find(a), self.find(b)
+        if ra == rb: return False
+        if self.rank[ra] < self.rank[rb]: ra, rb = rb, ra
+        self.parent[rb] = ra
+        if self.rank[ra] == self.rank[rb]: self.rank[ra] += 1
+        return True`
+      },
+      {
+        language: 'cpp',
+        code: `struct DSU {
+    vector<int> p, r;
+    DSU(int n) : p(n), r(n, 0) { iota(p.begin(), p.end(), 0); }
+    int find(int x) { return p[x] == x ? x : p[x] = find(p[x]); }
+    bool unite(int a, int b) {
+        a = find(a); b = find(b);
+        if (a == b) return false;
+        if (r[a] < r[b]) swap(a, b);
+        p[b] = a;
+        if (r[a] == r[b]) r[a]++;
+        return true;
+    }
+};`
+      },
+      {
+        language: 'java',
+        code: `class UnionFind {
+    int[] p, r;
+    UnionFind(int n) {
+        p = new int[n]; r = new int[n];
+        for (int i = 0; i < n; i++) p[i] = i;
+    }
+    int find(int x) { return p[x] == x ? x : (p[x] = find(p[x])); }
+    boolean union(int a, int b) {
+        int ra = find(a), rb = find(b);
+        if (ra == rb) return false;
+        if (r[ra] < r[rb]) { int t = ra; ra = rb; rb = t; }
+        p[rb] = ra;
+        if (r[ra] == r[rb]) r[ra]++;
+        return true;
+    }
+}`
+      },
+      {
+        language: 'c',
+        code: `int find(int* p, int x) {
+    if (p[x] != x) p[x] = find(p, p[x]);
+    return p[x];
+}
+int unite(int* p, int* r, int a, int b) {
+    a = find(p, a); b = find(p, b);
+    if (a == b) return 0;
+    if (r[a] < r[b]) { int t = a; a = b; b = t; }
+    p[b] = a;
+    if (r[a] == r[b]) r[a]++;
+    return 1;
+}`
+      }
+    ]
+  },
+  'splay-tree': {
+    id: 'splay-tree',
+    title: 'Splay Tree',
+    theory: 'A Splay Tree is a self-adjusting Binary Search Tree with the property that recently accessed elements are quick to access again. Every search, insertion, or deletion performs Zig, Zig-Zig, or Zig-Zag rotations to bring the target node to the root, yielding O(log n) amortized complexity.',
+    operations: ['Splay (Zig / Zig-Zig / Zig-Zag)', 'Insert & Splay', 'Search & Splay', 'Delete & Join'],
+    complexity: { time: 'O(log n) Amortized', space: 'O(n)' },
+    snippets: [
+      {
+        language: 'python',
+        code: `def splay(root, key):
+    if not root or root.val == key:
+        return root
+    if key < root.val:
+        if not root.left: return root
+        if key < root.left.val:
+            root.left.left = splay(root.left.left, key)
+            root = right_rotate(root)
+        elif key > root.left.val:
+            root.left.right = splay(root.left.right, key)
+            if root.left.right: root.left = left_rotate(root.left)
+        return root if not root.left else right_rotate(root)
+    else:
+        if not root.right: return root
+        if key > root.right.val:
+            root.right.right = splay(root.right.right, key)
+            root = left_rotate(root)
+        elif key < root.right.val:
+            root.right.left = splay(root.right.left, key)
+            if root.right.left: root.right = right_rotate(root.right)
+        return root if not root.right else left_rotate(root)`
+      },
+      {
+        language: 'cpp',
+        code: `Node* splay(Node* root, int key) {
+    if (!root || root->val == key) return root;
+    if (key < root->val) {
+        if (!root->left) return root;
+        if (key < root->left->val) {
+            root->left->left = splay(root->left->left, key);
+            root = rightRotate(root);
+        } else if (key > root->left->val) {
+            root->left->right = splay(root->left->right, key);
+            if (root->left->right) root->left = leftRotate(root->left);
+        }
+        return !root->left ? root : rightRotate(root);
+    }
+    if (!root->right) return root;
+    if (key > root->right->val) {
+        root->right->right = splay(root->right->right, key);
+        root = leftRotate(root);
+    } else if (key < root->right->val) {
+        root->right->left = splay(root->right->left, key);
+        if (root->right->left) root->right = rightRotate(root->right);
+    }
+    return !root->right ? root : leftRotate(root);
+}`
+      },
+      {
+        language: 'java',
+        code: `Node splay(Node root, int key) {
+    if (root == null || root.val == key) return root;
+    if (key < root.val) {
+        if (root.left == null) return root;
+        if (key < root.left.val) {
+            root.left.left = splay(root.left.left, key);
+            root = rightRotate(root);
+        } else if (key > root.left.val) {
+            root.left.right = splay(root.left.right, key);
+            if (root.left.right != null) root.left = leftRotate(root.left);
+        }
+        return root.left == null ? root : rightRotate(root);
+    }
+    if (root.right == null) return root;
+    if (key > root.right.val) {
+        root.right.right = splay(root.right.right, key);
+        root = leftRotate(root);
+    } else if (key < root.right.val) {
+        root.right.left = splay(root.right.left, key);
+        if (root.right.left != null) root.right = rightRotate(root.right);
+    }
+    return root.right == null ? root : leftRotate(root);
+}`
+      },
+      {
+        language: 'c',
+        code: `// Splay steps:
+// Zig: single rotation when parent is root
+// Zig-Zig: rotate grandparent then parent (same side)
+// Zig-Zag: rotate parent then grandparent (opposite sides)`
+      }
+    ]
+  },
+  'lru-cache': {
+    id: 'lru-cache',
+    title: 'LRU / LFU Cache',
+    theory: 'An LRU Cache supports O(1) get and put operations by pairing a Hash Map (key -> node pointer) with a Doubly Linked List ordered from Most Recently Used (head) to Least Recently Used (tail). An LFU variant tracks access frequency to evict the least frequently used entry.',
+    operations: ['Get O(1)', 'Put O(1)', 'Move to MRU Head', 'Evict LRU / LFU Tail'],
+    complexity: { time: 'O(1) per op', space: 'O(capacity)' },
+    snippets: [
+      {
+        language: 'python',
+        code: `from collections import OrderedDict
+
+class LRUCache:
+    def __init__(self, capacity: int):
+        self.cap = capacity
+        self.cache = OrderedDict()
+
+    def get(self, key: int) -> int:
+        if key not in self.cache: return -1
+        self.cache.move_to_end(key)
+        return self.cache[key]
+
+    def put(self, key: int, value: int) -> None:
+        if key in self.cache: self.cache.move_to_end(key)
+        self.cache[key] = value
+        if len(self.cache) > self.cap:
+            self.cache.popitem(last=False)`
+      },
+      {
+        language: 'cpp',
+        code: `class LRUCache {
+    int cap;
+    list<pair<int,int>> dll;
+    unordered_map<int, list<pair<int,int>>::iterator> mp;
+public:
+    LRUCache(int capacity) : cap(capacity) {}
+    int get(int key) {
+        if (!mp.count(key)) return -1;
+        dll.splice(dll.begin(), dll, mp[key]);
+        return mp[key]->second;
+    }
+    void put(int key, int val) {
+        if (mp.count(key)) {
+            mp[key]->second = val;
+            dll.splice(dll.begin(), dll, mp[key]);
+            return;
+        }
+        if ((int)dll.size() == cap) {
+            mp.erase(dll.back().first);
+            dll.pop_back();
+        }
+        dll.emplace_front(key, val);
+        mp[key] = dll.begin();
+    }
+};`
+      },
+      {
+        language: 'java',
+        code: `class LRUCache extends LinkedHashMap<Integer, Integer> {
+    private final int cap;
+    public LRUCache(int capacity) {
+        super(capacity, 0.75f, true);
+        this.cap = capacity;
+    }
+    public int get(int key) { return super.getOrDefault(key, -1); }
+    protected boolean removeEldestEntry(Map.Entry<Integer, Integer> eldest) {
+        return size() > cap;
+    }
+}`
+      },
+      {
+        language: 'c',
+        code: `// Hash Map maps key -> DoublyLinkedList Node*
+// On get/put hit: unlink node and move to head
+// On put miss when full: remove tail node & delete its key from map`
+      }
+    ]
+  },
+  'sliding-window': {
+    id: 'sliding-window',
+    title: 'Sliding Window & Monotonic Stack',
+    theory: 'Sliding Window maintains a contiguous subarray [left..right] in O(n) time by expanding right and shrinking left only as needed. Monotonic Stack keeps indices in strictly increasing or decreasing order to resolve Next Greater / Smaller Element problems in linear time.',
+    operations: ['Variable Window', 'Fixed Window', 'Monotonic Stack NGE', 'Two Pointers'],
+    complexity: { time: 'O(n)', space: 'O(n)' },
+    snippets: [
+      {
+        language: 'python',
+        code: `def max_subarray_len_at_most_k(nums, k):
+    left = curr = best = 0
+    for right, x in enumerate(nums):
+        curr += x
+        while curr > k:
+            curr -= nums[left]
+            left += 1
+        best = max(best, right - left + 1)
+    return best`
+      },
+      {
+        language: 'cpp',
+        code: `int maxLenAtMostK(vector<int>& nums, int k) {
+    int left = 0, curr = 0, best = 0;
+    for (int right = 0; right < (int)nums.size(); right++) {
+        curr += nums[right];
+        while (curr > k) curr -= nums[left++];
+        best = max(best, right - left + 1);
+    }
+    return best;
+}`
+      },
+      {
+        language: 'java',
+        code: `public int maxLenAtMostK(int[] nums, int k) {
+    int left = 0, curr = 0, best = 0;
+    for (int right = 0; right < nums.length; right++) {
+        curr += nums[right];
+        while (curr > k) curr -= nums[left++];
+        best = Math.max(best, right - left + 1);
+    }
+    return best;
+}`
+      },
+      {
+        language: 'c',
+        code: `int maxLenAtMostK(int* nums, int n, int k) {
+    int left = 0, curr = 0, best = 0;
+    for (int right = 0; right < n; right++) {
+        curr += nums[right];
+        while (curr > k) curr -= nums[left++];
+        if (right - left + 1 > best) best = right - left + 1;
+    }
+    return best;
+}`
       }
     ]
   }
