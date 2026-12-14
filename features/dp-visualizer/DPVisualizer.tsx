@@ -10,7 +10,7 @@ import { Header } from '../../shared/components/Header';
 // import { ChatPanel } from '../ai-tutor/ChatPanel';
 import { ConceptWindow } from '../../shared/components/ConceptWindow';
 import { MobileLandscapeAlert } from '../../shared/components/MobileLandscapeAlert';
-import { CONCEPTS } from '../../shared/constants';
+import { CONCEPTS, ALGORITHM_CONCEPTS } from '../../shared/constants';
 import { motion } from 'framer-motion';
 
 interface DPVisualizerProps {
@@ -31,7 +31,7 @@ export const DPVisualizer: React.FC<DPVisualizerProps> = ({ onBack }) => {
   } = useDPAlgorithm();
 
   const [isConceptOpen, setIsConceptOpen] = useState(false);
-  const conceptData = CONCEPTS['dp'] || { concept: 'Neural Protocol missing.', pseudocode: '// ERROR' };
+  const conceptData = ALGORITHM_CONCEPTS[`dp:${problem}`] || CONCEPTS['dp'] || { concept: 'Neural Protocol missing.', pseudocode: '// ERROR' };
 
   return (
     <div className="min-h-screen bg-[#0a0a0a] text-gray-100 flex flex-col">

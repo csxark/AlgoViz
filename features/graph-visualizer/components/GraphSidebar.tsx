@@ -39,6 +39,8 @@ export const GraphSidebar: React.FC<GraphSidebarProps> = ({
           <Button size="sm" onClick={() => onAlgorithm('bfs')}>BFS (Breadth-First)</Button>
           <Button size="sm" onClick={() => onAlgorithm('dfs')}>DFS (Depth-First)</Button>
           <Button size="sm" onClick={() => onAlgorithm('dijkstra')}>Dijkstra (Shortest Path)</Button>
+          <Button size="sm" variant="secondary" onClick={() => onAlgorithm('prim')}>Prim's MST</Button>
+          <Button size="sm" variant="secondary" onClick={() => onAlgorithm('kruskal')}>Kruskal's MST</Button>
         </div>
       </div>
 

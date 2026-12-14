@@ -43,7 +43,7 @@ export const HashBucket: React.FC<HashBucketProps> = ({ bucket, method, isCollis
         className={`w-16 h-16 rounded-xl border-2 flex items-center justify-center shrink-0 relative ${getBgColor()}`}
       >
         {/* Visual Content inside Bucket */}
-        {method === 'linearProbing' ? (
+        {method !== 'chaining' ? (
            <AnimatePresence mode="wait">
              {bucket.items[0] ? (
                <motion.div 

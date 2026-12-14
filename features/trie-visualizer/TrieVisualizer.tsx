@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { ArrowLeft, PlayCircle } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ArrowLeft, PlayCircle, BookOpen } from 'lucide-react';
 import { useTrie } from './hooks/useTrie';
 import { TrieCanvas } from './components/TrieCanvas';
 import { ControlPanel } from './components/ControlPanel';
@@ -8,6 +8,8 @@ import { Button } from '../../shared/components/Button';
 import { Header } from '../../shared/components/Header';
 // import { ChatPanel } from '../ai-tutor/ChatPanel';
 import { MobileLandscapeAlert } from '../../shared/components/MobileLandscapeAlert';
+import { ConceptWindow } from '../../shared/components/ConceptWindow';
+import { CONCEPTS } from '../../shared/constants';
 import { motion } from 'framer-motion';
 
 interface TrieVisualizerProps {
@@ -28,6 +30,9 @@ export const TrieVisualizer: React.FC<TrieVisualizerProps> = ({ onBack }) => {
     speed,
     setSpeed
   } = useTrie();
+
+  const [isConceptOpen, setIsConceptOpen] = useState(false);
+  const conceptData = CONCEPTS['trie'];
 
   // Initial Demo Data
   useEffect(() => {
@@ -72,9 +77,20 @@ export const TrieVisualizer: React.FC<TrieVisualizerProps> = ({ onBack }) => {
               <h1 className="text-xl sm:text-2xl font-bold">Trie (Prefix Tree)</h1>
             </div>
             
-            <Button size="sm" variant="secondary" onClick={runDemo}>
-               <PlayCircle className="w-4 h-4 mr-2" /> Load Dictionary Demo
-            </Button>
+            <div className="flex items-center space-x-3">
+              <button 
+                onClick={() => setIsConceptOpen(!isConceptOpen)}
+                className={`flex items-center space-x-2 px-4 py-2 rounded-full border transition-all ${
+                  isConceptOpen ? 'bg-[#00f5ff] text-black border-[#00f5ff]' : 'bg-white/5 border-white/10 text-[#00f5ff]/70 hover:bg-white/10'
+                }`}
+              >
+                <BookOpen className="w-4 h-4" />
+                <span className="text-[10px] font-black uppercase tracking-widest">Logic Docs</span>
+              </button>
+              <Button size="sm" variant="secondary" onClick={runDemo}>
+                 <PlayCircle className="w-4 h-4 mr-2" /> Load Dictionary Demo
+              </Button>
+            </div>
           </div>
 
           <div className="flex-1 flex flex-col bg-gray-900 relative">
@@ -123,6 +139,14 @@ export const TrieVisualizer: React.FC<TrieVisualizerProps> = ({ onBack }) => {
         </main>
 
         <Sidebar />
+
+        <ConceptWindow
+          isOpen={isConceptOpen}
+          onClose={() => setIsConceptOpen(false)}
+          title="Trie"
+          concept={conceptData.concept}
+          pseudocode={conceptData.pseudocode}
+        />
 
         {/* <ChatPanel 
           context="Trie (Prefix Tree). Efficient for string storage. Operations: Insert, Search, StartsWith. Nodes represent characters. Path represents word. Green nodes = End of Word."

@@ -19,18 +19,57 @@ interface BinarySearchVisualizerProps {
 export const BinarySearchVisualizer: React.FC<BinarySearchVisualizerProps> = ({ onBack }) => {
   const {
     array,
+    algorithm,
+    setAlgorithm,
     step,
     isRunning,
     speed,
     setSpeed,
     generateArray,
+    setCustomArray,
     runSearch,
     reset
   } = useBinarySearch();
 
   const [isConceptOpen, setIsConceptOpen] = useState(false);
 
-  const conceptData = CONCEPTS['binary-search'] || { concept: 'Protocol missing.', pseudocode: '// No data' };
+  const searchConcepts: Record<string, { concept: string; pseudocode: string }> = {
+    binary: CONCEPTS['binary-search'],
+    lower_bound: {
+      concept: 'Lower Bound finds the first index i where arr[i] >= target in O(log n) time — ideal for sorted arrays with duplicates.',
+      pseudocode: `low = 0, high = n
+while low < high:
+  mid = (low + high) / 2
+  if arr[mid] >= target: high = mid
+  else: low = mid + 1
+return low`
+    },
+    upper_bound: {
+      concept: 'Upper Bound finds the first index i where arr[i] > target in O(log n) time.',
+      pseudocode: `low = 0, high = n
+while low < high:
+  mid = (low + high) / 2
+  if arr[mid] > target: high = mid
+  else: low = mid + 1
+return low`
+    },
+    jump: {
+      concept: 'Jump Search steps forward by √n blocks until overshooting, then performs a linear scan inside that block in O(√n) time.',
+      pseudocode: `step = floor(sqrt(n)), prev = 0
+while arr[min(step, n)-1] < target:
+  prev = step; step += floor(sqrt(n))
+for i from prev to min(step, n)-1:
+  if arr[i] == target: return i`
+    },
+    linear: {
+      concept: 'Linear Search checks every element sequentially in O(n) time — useful for comparing step counts against Binary Search.',
+      pseudocode: `for i from 0 to n-1:
+  if arr[i] == target: return i
+return -1`
+    }
+  };
+  const conceptData = searchConcepts[algorithm] || CONCEPTS['binary-search'];
+  const complexityLabel = algorithm === 'linear' ? 'O(N) Linear' : algorithm === 'jump' ? 'O(√N) Jump' : 'O(log N) Active';
 
   return (
     <div className="min-h-screen bg-brand-darkest text-brand-light flex flex-col">
@@ -61,7 +100,11 @@ export const BinarySearchVisualizer: React.FC<BinarySearchVisualizerProps> = ({ 
               
               <div className="hidden sm:flex items-center space-x-2 text-xs font-bold text-brand-teal uppercase tracking-widest bg-brand-teal/10 px-3 py-1.5 rounded-full border border-brand-teal/20">
                 <Zap className="w-4 h-4" />
-                <span>O(log N) Active</span>
+                <span>{complexityLabel}</span>
+              </div>
+              <div className="flex items-center space-x-2 text-xs font-mono text-white/70 bg-white/5 px-3 py-1.5 rounded-full border border-white/10">
+                <span>Cmp:</span>
+                <span className="text-brand-teal font-bold">{step.comparisons ?? 0}</span>
               </div>
             </div>
           </div>
@@ -74,8 +117,11 @@ export const BinarySearchVisualizer: React.FC<BinarySearchVisualizerProps> = ({ 
                 <div className="xl:col-span-2">
                   <ControlPanel 
                     onSearch={runSearch}
-                    onGenerate={() => generateArray()}
+                    onGenerate={(dups) => generateArray(15, dups)}
+                    onCustomArray={setCustomArray}
                     onReset={reset}
+                    algorithm={algorithm}
+                    onAlgorithmChange={(alg) => { setAlgorithm(alg); reset(); }}
                     isRunning={isRunning}
                     speed={speed}
                     onSpeedChange={setSpeed}

@@ -28,10 +28,10 @@ export type StructureState = string[] | DijkstraTableItem[];
 
 export interface AlgorithmStep {
   graphState: GraphState; // Snapshot of nodes/edges states
-  structureState: StructureState; // Queue for BFS, Stack for DFS, PriorityQueue for Dijkstra
-  structureType: 'queue' | 'stack' | 'table';
+  structureState: StructureState; // Queue for BFS, Stack for DFS, PriorityQueue/MST for Dijkstra/Prim/Kruskal
+  structureType: 'queue' | 'stack' | 'table' | 'mst';
   message: string;
   currentEdgeId?: string | null;
 }
 
-export type AlgorithmType = 'bfs' | 'dfs' | 'dijkstra';
+export type AlgorithmType = 'bfs' | 'dfs' | 'dijkstra' | 'prim' | 'kruskal';

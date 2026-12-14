@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { ArrowLeft, Hexagon } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { ArrowLeft, Hexagon, BookOpen } from 'lucide-react';
 import { useConvexHull } from './hooks/useConvexHull';
 import { HullCanvas } from './components/HullCanvas';
 import { ControlPanel } from './components/ControlPanel';
@@ -8,6 +8,8 @@ import { Button } from '../../shared/components/Button';
 import { Header } from '../../shared/components/Header';
 // import { ChatPanel } from '../ai-tutor/ChatPanel';
 import { MobileLandscapeAlert } from '../../shared/components/MobileLandscapeAlert';
+import { ConceptWindow } from '../../shared/components/ConceptWindow';
+import { CONCEPTS } from '../../shared/constants';
 
 interface ConvexHullVisualizerProps {
   onBack: () => void;
@@ -30,6 +32,9 @@ export const ConvexHullVisualizer: React.FC<ConvexHullVisualizerProps> = ({ onBa
     speed,
     setSpeed
   } = useConvexHull();
+
+  const [isConceptOpen, setIsConceptOpen] = useState(false);
+  const conceptData = CONCEPTS['convex-hull'];
 
   useEffect(() => {
     generatePoints(15);
@@ -57,9 +62,18 @@ export const ConvexHullVisualizer: React.FC<ConvexHullVisualizerProps> = ({ onBa
                 <h1 className="text-xl sm:text-2xl font-bold">Convex Hull</h1>
               </div>
             </div>
+            <button 
+              onClick={() => setIsConceptOpen(!isConceptOpen)}
+              className={`flex items-center space-x-2 px-4 py-2 rounded-full border transition-all ${
+                isConceptOpen ? 'bg-[#00f5ff] text-black border-[#00f5ff]' : 'bg-white/5 border-white/10 text-[#00f5ff]/70 hover:bg-white/10'
+              }`}
+            >
+              <BookOpen className="w-4 h-4" />
+              <span className="text-[10px] font-black uppercase tracking-widest">Logic Docs</span>
+            </button>
           </div>
 
-          <div className="flex-1 flex flex-col bg-gray-900 relative h-full">
+          <div className="flex-1 flex flex-col lg:flex-row bg-gray-900 relative h-full overflow-hidden">
             
             {/* Sidebar Controls */}
             <div className="w-full lg:w-80 p-4 border-r border-gray-800 bg-gray-900 shrink-0 overflow-y-auto order-2 lg:order-1">
@@ -91,6 +105,14 @@ export const ConvexHullVisualizer: React.FC<ConvexHullVisualizerProps> = ({ onBa
         </main>
 
         <Sidebar />
+
+        <ConceptWindow
+          isOpen={isConceptOpen}
+          onClose={() => setIsConceptOpen(false)}
+          title="Convex Hull"
+          concept={conceptData.concept}
+          pseudocode={conceptData.pseudocode}
+        />
 
         {/* <ChatPanel 
           context={`Convex Hull Algorithm: ${algorithm === 'graham' ? 'Graham Scan (Sort by angle, simple pass)' : algorithm === 'jarvis' ? 'Jarvis March (Gift wrapping)' : 'Monotone Chain'}. Points: ${points.length}.`}

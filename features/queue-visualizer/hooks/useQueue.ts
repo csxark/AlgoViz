@@ -15,8 +15,11 @@ export const useQueue = () => {
   const [operation, setOperation] = useState<QueueOperation>('idle');
   const [message, setMessage] = useState('Ready to Queue');
   const [peekIndex, setPeekIndex] = useState<number | null>(null);
+  const [speed, setSpeed] = useState<number>(800);
 
   // Refs for async scenario access
+  const speedRef = useRef(speed);
+  speedRef.current = speed;
   const itemsRef = useRef(items);
   itemsRef.current = items;
   const bufferRef = useRef(circularBuffer);
@@ -33,8 +36,9 @@ export const useQueue = () => {
     return () => { isMounted.current = false; };
   }, []);
 
-  const sleep = async (ms: number) => {
-    await new Promise(resolve => setTimeout(resolve, ms));
+  const sleep = async (ms?: number) => {
+    const duration = ms ?? speedRef.current;
+    await new Promise(resolve => setTimeout(resolve, duration));
     if (!isMounted.current) throw new Error('Unmounted');
   };
 
@@ -103,7 +107,7 @@ export const useQueue = () => {
         }
       }
 
-      await sleep(SLEEP_TIME);
+      await sleep();
       safeSetMessage(`Enqueued "${value}".`);
       safeSetOperation('idle');
       return true;
@@ -290,6 +294,8 @@ export const useQueue = () => {
     operation,
     message,
     peekIndex,
+    speed,
+    setSpeed,
     enqueue,
     dequeue,
     peek,

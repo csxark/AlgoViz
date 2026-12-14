@@ -118,15 +118,96 @@ export const useAVLTree = () => {
     return node;
   };
 
+  const insertSingle = async (value: number) => {
+    const nextBst = await insertNode(bstRootRef.current ? JSON.parse(JSON.stringify(bstRootRef.current)) : null, value, false, true);
+    bstRootRef.current = nextBst;
+    setBstRoot(nextBst);
+
+    const nextAvl = await insertNode(rootRef.current ? JSON.parse(JSON.stringify(rootRef.current)) : null, value, true);
+    rootRef.current = nextAvl;
+    setRoot(nextAvl);
+  };
+
   const insert = useCallback(async (value: number) => {
     if (operation !== 'idle') return;
     setOperation('inserting');
-    if (bstRootRef.current || !rootRef.current) { setBstRoot(await insertNode(bstRootRef.current ? JSON.parse(JSON.stringify(bstRootRef.current)) : null, value, false, true)); }
-    setRoot(await insertNode(rootRef.current ? JSON.parse(JSON.stringify(rootRef.current)) : null, value, true));
+    try {
+      await insertSingle(value);
+    } catch (e) {}
     setActiveNodeIds(new Set()); setImbalancedNodeId(null); setPivotNodeId(null); setOperation('idle');
   }, [operation]);
 
-  const reset = useCallback(() => { setRoot(null); setBstRoot(null); setComparisonStats({ avlHeight: 0, bstHeight: 0, avlRotations: 0 }); setMessage('Tree Cleared'); }, []);
+  const insertSequence = async (values: number[], label: string) => {
+    if (operation !== 'idle') return;
+    setOperation('inserting');
+    rootRef.current = null;
+    bstRootRef.current = null;
+    setRoot(null);
+    setBstRoot(null);
+    setComparisonStats({ avlHeight: 0, bstHeight: 0, avlRotations: 0 });
+    setMessage(label);
+    try {
+      for (const v of values) {
+        await insertSingle(v);
+      }
+      setMessage(`${label} Complete!`);
+      play('success');
+    } catch (e) {}
+    setActiveNodeIds(new Set()); setImbalancedNodeId(null); setPivotNodeId(null); setOperation('idle');
+  };
 
-  return { visualNodes, visualEdges, bstNodes, bstEdges, insert, reset, operation, message, comparisonStats, speed, setSpeed };
+  const insertWorstCase = useCallback(() => {
+    return insertSequence([10, 20, 30, 40, 50, 60, 70], 'Inserting sorted worst-case sequence (10..70)...');
+  }, [operation]);
+
+  const insertRandom = useCallback(() => {
+    const set = new Set<number>();
+    while (set.size < 7) set.add(Math.floor(Math.random() * 90) + 10);
+    return insertSequence(Array.from(set), 'Inserting random sequence...');
+  }, [operation]);
+
+  const search = useCallback(async (value: number) => {
+    if (operation !== 'idle' || !rootRef.current) return;
+    setOperation('balancing');
+    try {
+      let curr: AVLNode | null = rootRef.current;
+      let found = false;
+      while (curr) {
+        setActiveNodeIds(new Set([curr.id]));
+        setMessage(`Searching ${value}: comparing with ${curr.value}`);
+        play('click');
+        await wait(speedRef.current / 1.5);
+        if (value === curr.value) {
+          setPivotNodeId(curr.id);
+          setMessage(`Found ${value} (BF=${getBalance(curr)})!`);
+          play('success');
+          found = true;
+          break;
+        }
+        curr = value < curr.value ? curr.left : curr.right;
+      }
+      if (!found) {
+        setMessage(`${value} not found in AVL tree.`);
+        play('error');
+      }
+      await wait(speedRef.current);
+    } catch (e) {}
+    setActiveNodeIds(new Set());
+    setPivotNodeId(null);
+    setOperation('idle');
+  }, [operation]);
+
+  const reset = useCallback(() => {
+    rootRef.current = null;
+    bstRootRef.current = null;
+    setRoot(null);
+    setBstRoot(null);
+    setActiveNodeIds(new Set());
+    setImbalancedNodeId(null);
+    setPivotNodeId(null);
+    setComparisonStats({ avlHeight: 0, bstHeight: 0, avlRotations: 0 });
+    setMessage('Tree Cleared');
+  }, []);
+
+  return { visualNodes, visualEdges, bstNodes, bstEdges, insert, search, insertWorstCase, insertRandom, reset, operation, message, comparisonStats, speed, setSpeed };
 };

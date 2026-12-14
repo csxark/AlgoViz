@@ -17,7 +17,9 @@ const ALG_NAMES: Record<AlgorithmType, string> = {
   insertion: 'Insertion Sort',
   merge: 'Merge Sort',
   quick: 'Quick Sort',
-  heap: 'Heap Sort'
+  heap: 'Heap Sort',
+  shell: 'Shell Sort',
+  radix: 'Radix Sort'
 };
 
 export const RaceMode: React.FC<RaceModeProps> = ({ algorithms, steps, currentIndices, maxValue }) => {

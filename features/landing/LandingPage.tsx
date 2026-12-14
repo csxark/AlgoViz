@@ -15,10 +15,12 @@ import {
   Plus,
   Box,
   Binary,
-  FileText
+  FileText,
+  Search
 } from 'lucide-react';
 import { ViewType } from '../../shared/types';
 import { DATA_STRUCTURES } from '../../shared/constants';
+import { useNavigation } from '../../shared/context/NavigationContext';
 
 // --- Types & Constants ---
 const PRIMARY_CYAN = '#00f5ff';
@@ -179,10 +181,30 @@ const DemoVisualizer = () => {
   );
 };
 
+const PROTOCOL_CATEGORIES: { id: string; label: string; ids?: ViewType[] }[] = [
+  { id: 'all', label: 'All Protocols' },
+  { id: 'search-sort', label: 'Sorting & Search', ids: ['sorting', 'binary-search'] },
+  { id: 'trees', label: 'Trees & Heaps', ids: ['binary-tree', 'avl-tree', 'heap', 'trie', 'segment-tree'] },
+  { id: 'graphs', label: 'Graphs & Grid', ids: ['graph', 'pathfinding', 'matrix'] },
+  { id: 'linear', label: 'Linear & Hashing', ids: ['linked-list', 'stack', 'queue', 'hash-table'] },
+  { id: 'dp-geo', label: 'DP & Geometry', ids: ['dp', 'convex-hull'] },
+];
+
 // --- Main Page Component ---
 export const LandingPage: React.FC<{ onNavigate: (view: ViewType) => void }> = ({ onNavigate }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   useAlgorithmicParticles(canvasRef);
+  const { openCommandPalette } = useNavigation();
+  const [searchQuery, setSearchQuery] = useState('');
+  const [activeCategory, setActiveCategory] = useState('all');
+
+  const filteredStructures = DATA_STRUCTURES.filter(ds => {
+    const cat = PROTOCOL_CATEGORIES.find(c => c.id === activeCategory);
+    const matchesCat = !cat?.ids || cat.ids.includes(ds.id);
+    const q = searchQuery.trim().toLowerCase();
+    const matchesSearch = !q || ds.title.toLowerCase().includes(q) || ds.description.toLowerCase().includes(q);
+    return matchesCat && matchesSearch;
+  });
 
   const { scrollYProgress } = useScroll();
   const opacity = useTransform(scrollYProgress, [0, 0.15], [1, 0]);
@@ -205,12 +227,16 @@ export const LandingPage: React.FC<{ onNavigate: (view: ViewType) => void }> = (
           </div>
           <span className="text-xl font-black tracking-tighter uppercase">Algo<span className="text-[#00f5ff]">Viz</span></span>
         </div>
-        {/* <button 
-          onClick={() => onNavigate('binary-search')}
-          className="text-[10px] md:text-xs font-bold uppercase tracking-widest text-[#00f5ff] border-b border-[#00f5ff]/0 hover:border-[#00f5ff] transition-all"
-        >
-          Initialize Sandbox
-        </button> */}
+        <div className="flex items-center space-x-3">
+          <button
+            onClick={openCommandPalette}
+            className="flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-[10px] font-black uppercase tracking-widest text-[#00f5ff]/80 hover:text-[#00f5ff] transition-all"
+          >
+            <Search className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Quick Jump</span>
+            <kbd className="hidden md:inline px-1.5 py-0.5 rounded bg-black/50 text-white/40 font-mono text-[9px]">⌘K</kbd>
+          </button>
+        </div>
       </header>
 
       <main className="relative z-10">
@@ -298,8 +324,42 @@ export const LandingPage: React.FC<{ onNavigate: (view: ViewType) => void }> = (
               </div>
             </div>
 
+            {/* Filter & Search Bar */}
+            <div className="mb-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div className="flex flex-wrap gap-2">
+                {PROTOCOL_CATEGORIES.map(cat => (
+                  <button
+                    key={cat.id}
+                    onClick={() => setActiveCategory(cat.id)}
+                    className={`px-4 py-2 rounded-full text-[10px] font-black uppercase tracking-widest transition-all border ${
+                      activeCategory === cat.id
+                        ? 'bg-[#00f5ff] text-black border-[#00f5ff] shadow-[0_0_20px_rgba(0,245,255,0.25)]'
+                        : 'bg-white/[0.03] text-white/50 border-white/10 hover:border-[#00f5ff]/40 hover:text-white'
+                    }`}
+                  >
+                    {cat.label}
+                  </button>
+                ))}
+              </div>
+              <div className="relative w-full lg:w-72">
+                <Search className="w-4 h-4 text-[#00f5ff]/50 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Filter protocols..."
+                  className="w-full pl-10 pr-4 py-2.5 rounded-full bg-white/[0.03] border border-white/10 text-xs font-medium text-white placeholder-white/30 focus:outline-none focus:border-[#00f5ff]/50 transition-all"
+                />
+              </div>
+            </div>
+
+            {filteredStructures.length === 0 ? (
+              <div className="glass-card rounded-2xl p-12 text-center border-white/5">
+                <p className="text-xs font-black uppercase tracking-widest text-white/40">No protocols match "{searchQuery}"</p>
+              </div>
+            ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
-              {DATA_STRUCTURES.map((ds, i) => (
+              {filteredStructures.map((ds, i) => (
                 <motion.div
                   key={ds.id}
                   initial={{ opacity: 0, y: 20 }}
@@ -324,6 +384,7 @@ export const LandingPage: React.FC<{ onNavigate: (view: ViewType) => void }> = (
                 </motion.div>
               ))}
             </div>
+            )}
           </div>
         </section>
 

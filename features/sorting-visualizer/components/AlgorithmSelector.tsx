@@ -17,6 +17,8 @@ const ALGORITHMS: { id: AlgorithmType; label: string }[] = [
   { id: 'merge', label: 'Merge Sort' },
   { id: 'quick', label: 'Quick Sort' },
   { id: 'heap', label: 'Heap Sort' },
+  { id: 'shell', label: 'Shell Sort' },
+  { id: 'radix', label: 'Radix Sort' },
 ];
 
 export const AlgorithmSelector: React.FC<AlgorithmSelectorProps> = ({

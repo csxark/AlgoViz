@@ -11,7 +11,7 @@ interface ControlPanelProps {
   onVisualize: () => void;
   onReset: () => void;
   onClearWalls: () => void;
-  onGenerateMaze: () => void;
+  onGenerateMaze: (mode?: 'random' | 'recursive') => void;
   speed: number;
   setSpeed: (s: number) => void;
 }
@@ -36,19 +36,26 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
           <Cpu className="w-3 h-3" />
           <span>Navigation Protocol</span>
         </div>
-        <div className="flex bg-black/40 rounded-2xl p-1.5 border border-white/5 shadow-inner">
-          {(['dijkstra', 'astar', 'bfs', 'dfs'] as AlgorithmType[]).map(algo => (
+        <div className="flex flex-wrap bg-black/40 rounded-2xl p-1.5 border border-white/5 shadow-inner gap-1">
+          {([
+            { id: 'dijkstra', label: 'Dijkstra' },
+            { id: 'astar', label: 'A*' },
+            { id: 'greedy', label: 'Greedy' },
+            { id: 'bfs', label: 'BFS' },
+            { id: 'bidirectional', label: 'Bi-BFS' },
+            { id: 'dfs', label: 'DFS' },
+          ] as { id: AlgorithmType; label: string }[]).map(algo => (
             <button
-              key={algo}
-              onClick={() => !isRunning && setAlgorithm(algo)}
+              key={algo.id}
+              onClick={() => !isRunning && setAlgorithm(algo.id)}
               disabled={isRunning}
-              className={`flex-1 py-3 text-[11px] font-black rounded-xl uppercase transition-all tracking-tighter ${
-                algorithm === algo 
+              className={`flex-1 min-w-[70px] py-2.5 px-2 text-[11px] font-black rounded-xl uppercase transition-all tracking-tighter ${
+                algorithm === algo.id 
                   ? 'bg-[#00f5ff] text-black shadow-[0_0_20px_rgba(0,245,255,0.4)]' 
                   : 'text-white/40 hover:text-white/70'
               } ${isRunning ? 'opacity-30 cursor-not-allowed' : ''}`}
             >
-              {algo === 'astar' ? 'A-Star Search' : algo === 'dijkstra' ? 'Dijkstra' : algo}
+              {algo.label}
             </button>
           ))}
         </div>
@@ -66,14 +73,24 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
             <Play className="w-5 h-5 mr-3 fill-current" /> Initialize
           </Button>
         </div>
-        <div className="w-full sm:w-auto">
+        <div className="w-full sm:w-auto flex gap-2">
           <Button 
-            onClick={onGenerateMaze} 
+            onClick={() => onGenerateMaze('recursive')} 
             disabled={isRunning} 
             variant="secondary"
-            className="w-full h-14 rounded-2xl border-white/10"
+            className="flex-1 sm:flex-initial h-14 rounded-2xl border-white/10"
+            title="Generate Recursive Division Maze"
           >
-            <Grid className="w-4 h-4 mr-2" /> Build Maze
+            <Grid className="w-4 h-4 mr-2" /> Maze
+          </Button>
+          <Button 
+            onClick={() => onGenerateMaze('random')} 
+            disabled={isRunning} 
+            variant="outline"
+            className="h-14 rounded-2xl border-white/10"
+            title="Scatter Random Walls"
+          >
+            Random
           </Button>
         </div>
       </div>

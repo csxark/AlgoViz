@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
-import { TreeNode, VisualNode, VisualEdge, TreeOperation } from '../types';
+import { TreeNode, VisualNode, VisualEdge, TreeOperation, TraversalType } from '../types';
 import { sleep } from '../../../shared/utils/time';
 import { useSound } from '../../../shared/context/SoundContext';
 
@@ -21,6 +21,7 @@ export const useBinaryTree = () => {
   const [foundNodeId, setFoundNodeId] = useState<string | null>(null);
   const [modifyingNodeId, setModifyingNodeId] = useState<string | null>(null);
   const [externalHighlightVal, setExternalHighlightVal] = useState<number | null>(null);
+  const [traversalOrder, setTraversalOrder] = useState<number[]>([]);
 
   // Refs for async access to latest state and mounting status
   const speedRef = useRef(speed);
@@ -319,9 +320,57 @@ export const useBinaryTree = () => {
 
   const clear = useCallback(() => {
     setRoot(null);
+    setTraversalOrder([]);
     setMessage('Tree cleared.');
     play('delete');
   }, [play]);
+
+  const traverse = useCallback(async (type: TraversalType) => {
+    if (operation !== 'idle' || !rootRef.current) return;
+    try {
+      setOperation('traversing');
+      setTraversalOrder([]);
+      setFoundNodeId(null);
+      setActiveNodeId(null);
+      const order: number[] = [];
+
+      const visit = async (node: TreeNode) => {
+        setActiveNodeId(node.id);
+        order.push(node.value);
+        setTraversalOrder([...order]);
+        setMessage(`${type.toUpperCase()}: Visited ${node.value}`);
+        play('click');
+        await wait();
+      };
+
+      const dfs = async (node: TreeNode | null) => {
+        if (!node) return;
+        if (type === 'preorder') await visit(node);
+        await dfs(node.left);
+        if (type === 'inorder') await visit(node);
+        await dfs(node.right);
+        if (type === 'postorder') await visit(node);
+      };
+
+      if (type === 'levelorder') {
+        const queue: TreeNode[] = [rootRef.current];
+        while (queue.length > 0) {
+          const curr = queue.shift()!;
+          await visit(curr);
+          if (curr.left) queue.push(curr.left);
+          if (curr.right) queue.push(curr.right);
+        }
+      } else {
+        await dfs(rootRef.current);
+      }
+
+      setActiveNodeId(null);
+      setMessage(`${type.toUpperCase()} Complete: [${order.join(', ')}]`);
+      play('success');
+      setOperation('idle');
+    } catch (e) {}
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [operation]);
 
   const buildTree = useCallback(async (values: number[]) => {
     clear();
@@ -372,6 +421,8 @@ export const useBinaryTree = () => {
     search,
     delete: remove,
     clear,
+    traverse,
+    traversalOrder,
     buildTree,
     highlightValue,
     operation,

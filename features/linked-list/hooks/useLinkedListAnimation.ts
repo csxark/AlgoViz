@@ -206,6 +206,75 @@ export const useLinkedListAnimation = () => {
     });
   }, [generateSteps]);
 
+  const searchNode = useCallback((value: number) => {
+    generateSteps((initial, record) => {
+      const nodes = initial.nodes.map(n => ({ ...n }));
+      const headId = initial.headId;
+      if (!headId) {
+        record(initial, [], {}, 'List is empty');
+        return initial;
+      }
+
+      let currId: string | null = headId;
+      let idx = 0;
+      while (currId) {
+        const curr = nodes.find(n => n.id === currId);
+        if (!curr) break;
+        record({ nodes, headId }, [currId], { head: headId, curr: currId }, `Checking node at index ${idx} (${curr.value})...`);
+        if (curr.value === value) {
+          record({ nodes, headId }, [currId], { head: headId, found: currId }, `Found ${value} at index ${idx}!`);
+          return initial;
+        }
+        currId = curr.nextId;
+        idx++;
+      }
+
+      record({ nodes, headId }, [], { head: headId }, `${value} not found in list.`);
+      return initial;
+    });
+  }, [generateSteps]);
+
+  const findMiddle = useCallback(() => {
+    generateSteps((initial, record) => {
+      const nodes = initial.nodes.map(n => ({ ...n }));
+      const headId = initial.headId;
+      if (!headId) {
+        record(initial, [], {}, 'List is empty');
+        return initial;
+      }
+
+      let slowId: string | null = headId;
+      let fastId: string | null = headId;
+      record({ nodes, headId }, [headId], { slow: slowId, fast: fastId }, 'Initialize Slow & Fast pointers at Head');
+
+      while (fastId) {
+        const fastNode = nodes.find(n => n.id === fastId);
+        if (!fastNode || !fastNode.nextId) break;
+        const nextFastNode = nodes.find(n => n.id === fastNode.nextId);
+        const slowNode = nodes.find(n => n.id === slowId);
+        slowId = slowNode?.nextId || slowId;
+        fastId = nextFastNode?.nextId || null;
+
+        const highlighted = [slowId, fastId].filter((x): x is string => Boolean(x));
+        record(
+          { nodes, headId },
+          highlighted,
+          { slow: slowId, fast: fastId || 'null' },
+          'Advance Slow by 1, Fast by 2'
+        );
+      }
+
+      const midNode = nodes.find(n => n.id === slowId);
+      record(
+        { nodes, headId },
+        slowId ? [slowId] : [],
+        { head: headId, middle: slowId },
+        `Middle Node Found: ${midNode?.value ?? ''}`
+      );
+      return initial;
+    });
+  }, [generateSteps]);
+
   // --- PLAYBACK ENGINE ---
 
   const stop = useCallback(() => {
@@ -309,6 +378,6 @@ export const useLinkedListAnimation = () => {
     pause,
     stepForward,
     stepBackward,
-    actions: { insertHead, insertTail, deleteNode, reverse }
+    actions: { insertHead, insertTail, deleteNode, reverse, searchNode, findMiddle }
   };
 };

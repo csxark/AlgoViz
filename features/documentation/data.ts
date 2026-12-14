@@ -24,7 +24,7 @@ export const DOC_DB: Record<string, DocContent> = {
     id: 'binary-search',
     title: 'Binary Search',
     theory: 'Binary Search is the most efficient algorithm for finding an item from a sorted list of items. It works by repeatedly dividing in half the portion of the list that could contain the item, until you have narrowed the possible locations to just one. Unlike Linear Search (O(n)), Binary Search reduces the search space logarithmically, making it feasible for massive datasets.',
-    operations: ['Standard Search', 'Lower Bound', 'Upper Bound', 'Search in Rotated Array'],
+    operations: ['Standard Search', 'Lower Bound', 'Upper Bound', 'Jump Search', 'Linear Search'],
     complexity: { time: 'O(log n)', space: 'O(1)' },
     snippets: [
       { 
@@ -256,7 +256,7 @@ int dequeue() {
     id: 'linked-list',
     title: 'Linked List',
     theory: 'A Linked List is a linear collection of data elements whose order is not given by their physical placement in memory. Instead, each element points to the next. It is a dynamic data structure, meaning it can grow and shrink at runtime without reallocating the entire structure. The downside is sequential access (O(n)) rather than random access (O(1)).',
-    operations: ['Insert Head', 'Insert Tail', 'Delete Node', 'Reverse List', 'Detect Cycle'],
+    operations: ['Insert Head', 'Insert Tail', 'Search Node', 'Delete Node', 'Reverse List', 'Find Middle'],
     complexity: { time: 'O(n) search', space: 'O(n)' },
     snippets: [
       { 
@@ -349,7 +349,7 @@ void append(struct Node** head_ref, int new_data) {
     id: 'binary-tree',
     title: 'Binary Tree',
     theory: 'A Binary Tree is a hierarchical data structure in which each node has at most two children, referred to as the left child and the right child. It is the basis for Binary Search Trees (BST), Heaps, and Syntax Trees. Traversal refers to the process of visiting each node in the tree exactly once (In-order, Pre-order, Post-order).',
-    operations: ['Insert', 'In-Order Traversal', 'Pre-Order Traversal', 'Post-Order Traversal', 'Height'],
+    operations: ['Insert', 'Search', 'Delete', 'In-Order Traversal', 'Pre-Order Traversal', 'Post-Order Traversal', 'Level-Order BFS'],
     complexity: { time: 'O(n) traverse', space: 'O(h)' },
     snippets: [
       { 
@@ -575,7 +575,7 @@ void heapify(int arr[], int n, int i) {
     id: 'graph',
     title: 'Graph (BFS/DFS)',
     theory: 'A Graph is a non-linear data structure consisting of nodes (vertices) and edges. Graphs can be directed or undirected, weighted or unweighted. They model complex relationships like social networks, maps, and internet routing. Traversal algorithms like Breadth-First Search (BFS) explores neighbors first, while Depth-First Search (DFS) explores as far as possible along each branch.',
-    operations: ['Add Edge', 'BFS Traversal', 'DFS Traversal', 'Detect Cycle'],
+    operations: ['BFS Traversal', 'DFS Traversal', 'Dijkstra Shortest Path', 'Prim’s MST', 'Kruskal’s MST'],
     complexity: { time: 'O(V + E)', space: 'O(V)' },
     snippets: [
       { 
@@ -668,7 +668,7 @@ def bfs(graph, start):
     id: 'hash-table',
     title: 'Hash Table',
     theory: 'A Hash Table implements an associative array abstract data type, a structure that can map keys to values. A hash function computes an index into an array of buckets or slots, from which the desired value can be found. It offers O(1) average time complexity for lookups, making it the go-to structure for caching, indexing, and frequency counting.',
-    operations: ['Insert (Put)', 'Search (Get)', 'Delete', 'Handle Collision'],
+    operations: ['Insert (Put)', 'Search (Get)', 'Delete', 'Chaining & Probing', 'Rehash'],
     complexity: { time: 'O(1) Avg', space: 'O(n)' },
     snippets: [
       { 
@@ -847,7 +847,7 @@ void insert(struct TrieNode *root, const char *key) {
     id: 'sorting',
     title: 'Sorting Algorithms',
     theory: 'Sorting is the process of arranging data in a specific order. Efficient sorting is critical for optimizing other algorithms (like Binary Search). "QuickSort" and "MergeSort" are O(n log n) Divide and Conquer algorithms. QuickSort is generally faster in practice (better cache locality) but has a worst-case of O(n²), while MergeSort is stable and guaranteed O(n log n).',
-    operations: ['Quick Sort Partition', 'Merge Sort', 'Bubble Sort', 'Insertion Sort'],
+    operations: ['Quick Sort', 'Merge Sort', 'Heap Sort', 'Shell Sort', 'Radix Sort', 'Bubble / Selection / Insertion'],
     complexity: { time: 'O(n log n)', space: 'O(log n)' },
     snippets: [
       { 
@@ -934,7 +934,7 @@ int partition (int arr[], int low, int high) {
     id: 'dp',
     title: 'Dynamic Programming',
     theory: 'Dynamic Programming (DP) is a method for solving complex problems by breaking them down into simpler subproblems. It is applicable when the problem has "Overlapping Subproblems" and "Optimal Substructure". There are two approaches: Memoization (Top-Down) and Tabulation (Bottom-Up). Classic examples include the Fibonacci sequence and the Knapsack problem.',
-    operations: ['Memoization', 'Tabulation', 'State Transition', 'Space Optimization'],
+    operations: ['LCS', '0/1 Knapsack', 'Edit Distance', 'Coin Change', 'Fibonacci'],
     complexity: { time: 'O(n*W) Knapsack', space: 'O(n*W)' },
     snippets: [
       { 
@@ -1089,7 +1089,7 @@ void build(int node, int start, int end) {
     id: 'pathfinding',
     title: 'Pathfinding (Dijkstra)',
     theory: 'Pathfinding algorithms are designed to find the shortest route between two nodes in a graph. Dijkstra’s Algorithm is the gold standard for finding the shortest path from a starting node to all other nodes in a graph with non-negative edge weights. It uses a Priority Queue to always explore the nearest unvisited node first.',
-    operations: ['Relax Edge', 'Extract Min', 'Update Distance', 'Reconstruct Path'],
+    operations: ['Dijkstra', 'A* Search', 'Greedy Best-First', 'Bidirectional BFS', 'BFS / DFS', 'Recursive Maze'],
     complexity: { time: 'O(E + V log V)', space: 'O(V)' },
     snippets: [
       { 
@@ -1182,7 +1182,7 @@ void dijkstra(int graph[V][V], int src) {
     id: 'matrix',
     title: 'Matrix Operations',
     theory: 'A Matrix is a 2D array of numbers arranged in rows and columns. Matrices are fundamental in computer graphics (transformations), graph representation (adjacency matrices), and dynamic programming (grid problems). A key operation is Traversal, where every element is visited, or Transposition, where rows are swapped with columns.',
-    operations: ['Transpose', 'Rotate 90°', 'Spiral Traversal', 'Diagonal Sum'],
+    operations: ['Spiral Traversal', 'Wave Traversal', 'Diagonal Traversal', 'Rotate 90°', 'Transpose', 'Set Zeros', 'Staircase Search'],
     complexity: { time: 'O(R * C)', space: 'O(1) in-place' },
     snippets: [
       { 

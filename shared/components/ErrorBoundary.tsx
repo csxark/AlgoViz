@@ -18,6 +18,10 @@ interface State {
  */
 // Fix: Use React.Component with explicit generic types to ensure base class members like setState, props, and state are properly recognized
 export class ErrorBoundary extends React.Component<Props, State> {
+  declare state: State;
+  declare props: Readonly<Props>;
+  declare setState: (state: Partial<State> | ((prevState: State) => Partial<State>)) => void;
+
   constructor(props: Props) {
     super(props);
     // Fix: Initialize state within the constructor for better type inference in some environments

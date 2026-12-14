@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Button } from '../../../shared/components/Button';
-import { RefreshCw, Play, Search, RotateCw, Ban, Grid } from 'lucide-react';
+import { RefreshCw, Search, RotateCw, Ban, Grid, ArrowLeftRight, Waves, TrendingUp } from 'lucide-react';
 import { MatrixOperation, GenerationMode } from '../types';
 
 interface ControlPanelProps {
@@ -14,6 +14,9 @@ interface ControlPanelProps {
   onRotate: () => void;
   onSearch: (t: number) => void;
   onSetZeroes: () => void;
+  onTranspose: () => void;
+  onWave: () => void;
+  onDiagonal: () => void;
   
   operation: MatrixOperation;
   message: string;
@@ -31,6 +34,9 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
   onRotate,
   onSearch,
   onSetZeroes,
+  onTranspose,
+  onWave,
+  onDiagonal,
   operation,
   message,
   speed,
@@ -76,14 +82,23 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
       </div>
 
       {/* Operations */}
-      <div className="flex flex-wrap gap-2">
-        <Button size="sm" onClick={onSpiral} disabled={isBusy} className="flex-1">
+      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <Button size="sm" onClick={onSpiral} disabled={isBusy}>
           <Grid className="w-4 h-4 mr-2" /> Spiral
         </Button>
-        <Button size="sm" onClick={onRotate} disabled={isBusy} className="flex-1">
-          <RotateCw className="w-4 h-4 mr-2" /> Rotate
+        <Button size="sm" onClick={onWave} disabled={isBusy}>
+          <Waves className="w-4 h-4 mr-2" /> Wave
         </Button>
-        <Button size="sm" onClick={onSetZeroes} disabled={isBusy} className="flex-1">
+        <Button size="sm" onClick={onDiagonal} disabled={isBusy}>
+          <TrendingUp className="w-4 h-4 mr-2" /> Diagonal
+        </Button>
+        <Button size="sm" variant="secondary" onClick={onRotate} disabled={isBusy}>
+          <RotateCw className="w-4 h-4 mr-2" /> Rotate 90°
+        </Button>
+        <Button size="sm" variant="secondary" onClick={onTranspose} disabled={isBusy}>
+          <ArrowLeftRight className="w-4 h-4 mr-2" /> Transpose
+        </Button>
+        <Button size="sm" variant="secondary" onClick={onSetZeroes} disabled={isBusy}>
           <Ban className="w-4 h-4 mr-2" /> Set Zeros
         </Button>
       </div>

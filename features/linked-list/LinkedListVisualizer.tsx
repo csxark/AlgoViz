@@ -1,7 +1,7 @@
 
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Plus, Trash2, RotateCw, Link2, BookOpen, Sliders } from 'lucide-react';
+import { ArrowLeft, Plus, Trash2, RotateCw, Link2, BookOpen, Sliders, Search, Crosshair } from 'lucide-react';
 import { useLinkedListAnimation } from './hooks/useLinkedListAnimation';
 import { ListNode } from './components/ListNode';
 import { PlaybackControls } from './components/PlaybackControls';
@@ -34,6 +34,7 @@ export const LinkedListVisualizer: React.FC<LinkedListVisualizerProps> = ({ onBa
   } = useLinkedListAnimation();
 
   const [isConceptOpen, setIsConceptOpen] = useState(false);
+  const [inputVal, setInputVal] = useState('');
   const conceptData = CONCEPTS['linked-list'];
 
   const getOrderedNodes = (nodes: LinkedListNode[], headId: string | null): LinkedListNode[] => {
@@ -87,12 +88,32 @@ export const LinkedListVisualizer: React.FC<LinkedListVisualizerProps> = ({ onBa
                 <BookOpen className="w-4 h-4" />
                 <span className="text-[10px] font-black uppercase tracking-widest">Logic Docs</span>
               </button>
-              <div className="grid grid-cols-2 gap-3 sm:flex sm:items-center sm:space-x-3">
-                <Button size="sm" onClick={() => actions.insertHead(Math.floor(Math.random() * 99))} disabled={isBusy}>
-                  <Plus className="w-3 h-3 mr-2" /> Add Head
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  type="number"
+                  value={inputVal}
+                  onChange={(e) => setInputVal(e.target.value)}
+                  placeholder="Val"
+                  disabled={isBusy}
+                  className="w-20 px-3 py-2 rounded-full bg-white/5 border border-white/10 text-xs text-white placeholder-white/30 focus:outline-none focus:border-[#00f5ff]"
+                />
+                <Button size="sm" onClick={() => { const v = parseInt(inputVal, 10); actions.insertHead(isNaN(v) ? Math.floor(Math.random() * 99) : v); setInputVal(''); }} disabled={isBusy}>
+                  <Plus className="w-3 h-3 mr-1" /> Head
+                </Button>
+                <Button size="sm" variant="secondary" onClick={() => { const v = parseInt(inputVal, 10); actions.insertTail(isNaN(v) ? Math.floor(Math.random() * 99) : v); setInputVal(''); }} disabled={isBusy}>
+                  <Plus className="w-3 h-3 mr-1" /> Tail
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => { const v = parseInt(inputVal, 10); if (!isNaN(v)) actions.searchNode(v); }} disabled={isBusy || !inputVal}>
+                  <Search className="w-3 h-3 mr-1" /> Find
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => { const v = parseInt(inputVal, 10); if (!isNaN(v)) { actions.deleteNode(v); setInputVal(''); } }} disabled={isBusy || !inputVal} className="text-red-400 border-red-500/20">
+                  <Trash2 className="w-3 h-3 mr-1" /> Del
+                </Button>
+                <Button size="sm" variant="outline" onClick={actions.findMiddle} disabled={isBusy || displayNodes.length < 2}>
+                  <Crosshair className="w-3 h-3 mr-1" /> Middle
                 </Button>
                 <Button size="sm" variant="outline" onClick={actions.reverse} disabled={isBusy || displayNodes.length < 2}>
-                  <RotateCw className="w-3 h-3 mr-2" /> Reverse
+                  <RotateCw className="w-3 h-3 mr-1" /> Reverse
                 </Button>
               </div>
             </div>
@@ -114,6 +135,11 @@ export const LinkedListVisualizer: React.FC<LinkedListVisualizerProps> = ({ onBa
 
           <div className="flex-1 bg-[#0a0a0a] relative overflow-hidden flex flex-col min-h-[400px]">
             <div className="absolute inset-0 cyber-grid opacity-30 pointer-events-none" />
+            <div className="pt-4 text-center z-10 pointer-events-none">
+              <span className="inline-block px-5 py-1.5 rounded-full bg-white/5 border border-white/10 text-[11px] font-mono text-[#00f5ff]">
+                {currentStep.message}
+              </span>
+            </div>
             <div className="flex-1 overflow-x-auto overflow-y-hidden flex items-center px-12">
               <div className="flex items-center space-x-0 min-w-max mx-auto py-20">
                 <AnimatePresence mode='popLayout'>

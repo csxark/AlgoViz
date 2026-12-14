@@ -1,4 +1,4 @@
-export type CollisionMethod = 'chaining' | 'linearProbing';
+export type CollisionMethod = 'chaining' | 'linearProbing' | 'quadraticProbing';
 
 export interface HashItem {
   id: string;

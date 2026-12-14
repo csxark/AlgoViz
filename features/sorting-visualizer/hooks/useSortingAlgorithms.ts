@@ -211,6 +211,58 @@ export const useSortingAlgorithms = () => {
         }
     };
 
+    const shellSort = () => {
+      const n = arr.length;
+      for (let gap = Math.floor(n / 2); gap > 0; gap = Math.floor(gap / 2)) {
+        for (let i = gap; i < n; i++) {
+          const temp = arr[i];
+          let j = i;
+          record([i, j - gap], [], [], undefined, `Shell Sort (gap=${gap}): Checking ${temp}`);
+          while (j >= gap && arr[j - gap] > temp) {
+            record([j, j - gap], [j], [], undefined, `Gap ${gap}: Shifting ${arr[j - gap]} right`);
+            arr[j] = arr[j - gap];
+            j -= gap;
+          }
+          arr[j] = temp;
+          record([], [j], [], undefined, `Gap ${gap}: Placed ${temp} at index ${j}`);
+        }
+      }
+      record([], [], Array.from({ length: n }, (_, i) => i), undefined, 'Done');
+    };
+
+    const radixSort = () => {
+      const n = arr.length;
+      if (n === 0) return;
+      const maxVal = Math.max(...arr);
+
+      for (let exp = 1; Math.floor(maxVal / exp) > 0; exp *= 10) {
+        const output = new Array(n).fill(0);
+        const count = new Array(10).fill(0);
+
+        for (let i = 0; i < n; i++) {
+          const digit = Math.floor(arr[i] / exp) % 10;
+          count[digit]++;
+          record([i], [], [], undefined, `Radix (10^${Math.round(Math.log10(exp))}): Digit ${digit} for ${arr[i]}`);
+        }
+
+        for (let i = 1; i < 10; i++) {
+          count[i] += count[i - 1];
+        }
+
+        for (let i = n - 1; i >= 0; i--) {
+          const digit = Math.floor(arr[i] / exp) % 10;
+          output[count[digit] - 1] = arr[i];
+          count[digit]--;
+        }
+
+        for (let i = 0; i < n; i++) {
+          arr[i] = output[i];
+          record([], [i], [], undefined, `Radix (exp=${exp}): Placing ${arr[i]} at index ${i}`);
+        }
+      }
+      record([], [], Array.from({ length: n }, (_, i) => i), undefined, 'Done');
+    };
+
     // --- EXECUTE ---
     switch (type) {
       case 'bubble': bubbleSort(); break;
@@ -225,6 +277,8 @@ export const useSortingAlgorithms = () => {
         record([], [], Array.from({length: arr.length}, (_, i) => i), undefined, 'Done');
         break;
       case 'heap': heapSort(); break;
+      case 'shell': shellSort(); break;
+      case 'radix': radixSort(); break;
     }
 
     return steps;

@@ -1,11 +1,11 @@
 
-import { GoogleGenerativeAI, SchemaType } from "@google/generative-ai";
+import { GoogleGenerativeAI, SchemaType, FunctionDeclaration } from "@google/generative-ai";
 
 // Initialize the Google Generative AI client with API key from environment
 const ai = new GoogleGenerativeAI(process.env.API_KEY);
 
 // Tool definition for Gemini to interact with the visualizer
-const highlightTool = {
+const highlightTool: FunctionDeclaration = {
   name: 'highlightNode',
   description: 'Highlight a specific node value in the visualization to explain a concept.',
   parameters: {

@@ -13,13 +13,19 @@ export const AlgorithmPanel: React.FC<AlgorithmPanelProps> = ({ step }) => {
     </div>
   );
 
-  const isTable = step.structureType === 'table';
+  const isTable = step.structureType === 'table' || step.structureType === 'mst';
 
   return (
     <div className="h-full flex flex-col">
       <div className="flex items-center justify-between mb-4 border-b border-gray-700 pb-2">
         <h3 className="font-bold text-gray-300 uppercase text-xs tracking-wider">
-          {step.structureType === 'queue' ? 'Queue (FIFO)' : step.structureType === 'stack' ? 'Stack (LIFO)' : 'Distance Table'}
+          {step.structureType === 'queue'
+            ? 'Queue (FIFO)'
+            : step.structureType === 'stack'
+              ? 'Stack (LIFO)'
+              : step.structureType === 'mst'
+                ? 'MST Edges'
+                : 'Distance Table'}
         </h3>
         <span className="text-xs text-primary-400">{step.structureState.length} items</span>
       </div>
@@ -27,7 +33,7 @@ export const AlgorithmPanel: React.FC<AlgorithmPanelProps> = ({ step }) => {
       <div className="flex-1 overflow-y-auto space-y-2 pr-2">
         <AnimatePresence mode="popLayout">
           {isTable ? (
-            // Dijkstra Table
+            // Dijkstra / MST Table
             (step.structureState as DijkstraTableItem[]).map((item) => (
               <motion.div
                 key={item.id}
@@ -36,8 +42,8 @@ export const AlgorithmPanel: React.FC<AlgorithmPanelProps> = ({ step }) => {
                 animate={{ opacity: 1, x: 0 }}
                 className="flex justify-between bg-gray-800 p-2 rounded border border-gray-700 text-sm"
               >
-                <span className="font-bold text-gray-300">Node {item.id}</span>
-                <span className="font-mono text-yellow-400">{item.dist}</span>
+                <span className="font-bold text-gray-300">{step.structureType === 'mst' ? item.id : `Node ${item.id}`}</span>
+                <span className="font-mono text-yellow-400">{step.structureType === 'mst' ? `w=${item.dist}` : item.dist}</span>
               </motion.div>
             ))
           ) : (

@@ -34,6 +34,7 @@ export const useGraph = () => {
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
+  const [activeAlgorithm, setActiveAlgorithm] = useState<AlgorithmType>('bfs');
   const timerRef = useRef<number | null>(null);
 
   // --- Graph Manipulation ---
@@ -81,6 +82,7 @@ export const useGraph = () => {
     algoType: AlgorithmType, 
     startNodeId: string
   ) => {
+    setActiveAlgorithm(algoType);
     const newSteps: AlgorithmStep[] = [];
     
     const record = (
@@ -88,7 +90,7 @@ export const useGraph = () => {
       currentEdges: GraphEdge[], 
       structure: StructureState, 
       message: string,
-      structureType: 'queue' | 'stack' | 'table' = 'queue'
+      structureType: 'queue' | 'stack' | 'table' | 'mst' = 'queue'
     ) => {
       newSteps.push({
         graphState: { 
@@ -223,6 +225,89 @@ export const useGraph = () => {
         }
       }
       record(currentNodes, currentEdges, [], "Shortest paths calculated", 'table');
+    }
+
+    if (algoType === 'prim') {
+      const inMST = new Set<string>([startNodeId]);
+      const mstList: DijkstraTableItem[] = [];
+      let totalWeight = 0;
+      startNode.state = 'start';
+      record(currentNodes, currentEdges, mstList, `Prim's MST starting from ${startNode.label}`, 'mst');
+
+      while (inMST.size < currentNodes.length) {
+        let minEdge: GraphEdge | null = null;
+        let nextNodeId: string | null = null;
+
+        for (const e of currentEdges) {
+          const sIn = inMST.has(e.source);
+          const tIn = inMST.has(e.target);
+          if (sIn !== tIn) {
+            if (!minEdge || e.weight < minEdge.weight) {
+              minEdge = e;
+              nextNodeId = sIn ? e.target : e.source;
+            }
+          }
+        }
+
+        if (!minEdge || !nextNodeId) break;
+
+        minEdge.state = 'traversed';
+        const targetNode = currentNodes.find(n => n.id === nextNodeId)!;
+        targetNode.state = 'current';
+        record(currentNodes, currentEdges, mstList, `Checking min cut edge (${minEdge.source}-${minEdge.target}, w=${minEdge.weight})`, 'mst');
+
+        inMST.add(nextNodeId);
+        minEdge.state = 'path';
+        targetNode.state = 'visited';
+        totalWeight += minEdge.weight;
+        const sLabel = currentNodes.find(n => n.id === minEdge.source)?.label || minEdge.source;
+        const tLabel = currentNodes.find(n => n.id === minEdge.target)?.label || minEdge.target;
+        mstList.push({ id: `${sLabel} - ${tLabel}`, dist: minEdge.weight });
+        record(currentNodes, currentEdges, mstList, `Added edge ${sLabel}-${tLabel} (Total MST: ${totalWeight})`, 'mst');
+      }
+      record(currentNodes, currentEdges, mstList, `Prim's MST Complete! Total Weight: ${totalWeight}`, 'mst');
+    }
+
+    if (algoType === 'kruskal') {
+      const parent: Record<string, string> = {};
+      currentNodes.forEach(n => { parent[n.id] = n.id; });
+      const find = (x: string): string => {
+        if (parent[x] !== x) parent[x] = find(parent[x]);
+        return parent[x];
+      };
+      const union = (a: string, b: string) => {
+        const ra = find(a);
+        const rb = find(b);
+        if (ra !== rb) parent[ra] = rb;
+      };
+
+      const sortedEdges = [...currentEdges].sort((a, b) => a.weight - b.weight);
+      const mstList: DijkstraTableItem[] = [];
+      let totalWeight = 0;
+
+      record(currentNodes, currentEdges, mstList, `Sorted ${sortedEdges.length} edges by ascending weight`, 'mst');
+
+      for (const edge of sortedEdges) {
+        const eRef = currentEdges.find(e => e.id === edge.id)!;
+        const sNode = currentNodes.find(n => n.id === edge.source)!;
+        const tNode = currentNodes.find(n => n.id === edge.target)!;
+        eRef.state = 'traversed';
+        record(currentNodes, currentEdges, mstList, `Inspecting edge ${sNode.label}-${tNode.label} (w=${edge.weight})`, 'mst');
+
+        if (find(edge.source) !== find(edge.target)) {
+          union(edge.source, edge.target);
+          eRef.state = 'path';
+          sNode.state = 'visited';
+          tNode.state = 'visited';
+          totalWeight += edge.weight;
+          mstList.push({ id: `${sNode.label} - ${tNode.label}`, dist: edge.weight });
+          record(currentNodes, currentEdges, mstList, `Accepted ${sNode.label}-${tNode.label} (Total MST: ${totalWeight})`, 'mst');
+        } else {
+          eRef.state = 'default';
+          record(currentNodes, currentEdges, mstList, `Skipped ${sNode.label}-${tNode.label} (would form cycle)`, 'mst');
+        }
+      }
+      record(currentNodes, currentEdges, mstList, `Kruskal's MST Complete! Total Weight: ${totalWeight}`, 'mst');
     }
 
     setSteps(newSteps);
@@ -380,6 +465,7 @@ export const useGraph = () => {
     currentStepIndex,
     totalSteps: steps.length,
     currentStep,
+    activeAlgorithm,
     speed,
     setSpeed,
     handlers: {

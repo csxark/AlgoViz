@@ -1,9 +1,11 @@
 
-import React, { useState, Suspense, lazy } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { ViewType } from './shared/types';
 import { ErrorBoundary } from './shared/components/ErrorBoundary';
 import { Loader2 } from 'lucide-react';
 import { SoundProvider } from './shared/context/SoundContext';
+import { NavigationProvider } from './shared/context/NavigationContext';
+import { CommandPalette } from './shared/components/CommandPalette';
 import { PageTransition } from './shared/components/PageTransition';
 import { AnimatePresence } from 'framer-motion';
 
@@ -40,6 +42,18 @@ const LoadingFallback = () => (
 
 const App: React.FC = () => {
   const [currentView, setCurrentView] = useState<ViewType>('landing');
+  const [isPaletteOpen, setIsPaletteOpen] = useState(false);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setIsPaletteOpen(prev => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const renderView = () => {
     switch (currentView) {
@@ -88,13 +102,25 @@ const App: React.FC = () => {
   return (
     <ErrorBoundary>
       <SoundProvider>
-        <Suspense fallback={<LoadingFallback />}>
-          <AnimatePresence mode="wait">
-            <PageTransition key={currentView}>
-              {renderView()}
-            </PageTransition>
-          </AnimatePresence>
-        </Suspense>
+        <NavigationProvider
+          currentView={currentView}
+          navigate={setCurrentView}
+          openCommandPalette={() => setIsPaletteOpen(true)}
+        >
+          <Suspense fallback={<LoadingFallback />}>
+            <AnimatePresence mode="wait">
+              <PageTransition key={currentView}>
+                {renderView()}
+              </PageTransition>
+            </AnimatePresence>
+          </Suspense>
+          <CommandPalette
+            isOpen={isPaletteOpen}
+            onClose={() => setIsPaletteOpen(false)}
+            onNavigate={setCurrentView}
+            currentView={currentView}
+          />
+        </NavigationProvider>
       </SoundProvider>
     </ErrorBoundary>
   );

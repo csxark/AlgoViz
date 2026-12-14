@@ -19,7 +19,7 @@ interface AVLVisualizerProps {
 
 export const AVLVisualizer: React.FC<AVLVisualizerProps> = ({ onBack }) => {
   const { 
-    visualNodes, visualEdges, bstNodes, bstEdges, insert, reset, operation, message, comparisonStats, speed, setSpeed
+    visualNodes, visualEdges, bstNodes, bstEdges, insert, search, insertWorstCase, insertRandom, reset, operation, message, comparisonStats, speed, setSpeed
   } = useAVLTree();
 
   const [showComparison, setShowComparison] = useState(false);
@@ -61,7 +61,7 @@ export const AVLVisualizer: React.FC<AVLVisualizerProps> = ({ onBack }) => {
              <div className="max-w-7xl mx-auto w-full space-y-8">
                 <div className="grid grid-cols-1 xl:grid-cols-3 gap-8">
                   <div className="xl:col-span-2">
-                    <ControlPanel onInsert={insert} onReset={reset} onWorstCase={() => {}} onRandom={() => {}} operation={operation} />
+                    <ControlPanel onInsert={insert} onSearch={search} onReset={reset} onWorstCase={insertWorstCase} onRandom={insertRandom} operation={operation} />
                   </div>
                   
                   <div className="bg-brand-dark p-6 rounded-2xl border border-brand-blue/30 shadow-2xl flex flex-col justify-center">

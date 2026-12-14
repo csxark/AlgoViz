@@ -12,7 +12,7 @@ import { ChatPanel } from '../ai-tutor/ChatPanel';
 import { AlgorithmType } from './types';
 import { MobileLandscapeAlert } from '../../shared/components/MobileLandscapeAlert';
 import { ConceptWindow } from '../../shared/components/ConceptWindow';
-import { CONCEPTS } from '../../shared/constants';
+import { CONCEPTS, ALGORITHM_CONCEPTS } from '../../shared/constants';
 
 interface GraphVisualizerProps {
   onBack: () => void;
@@ -32,12 +32,13 @@ export const GraphVisualizer: React.FC<GraphVisualizerProps> = ({ onBack }) => {
     stop,
     stepForward,
     stepBackward,
+    activeAlgorithm,
     speed,
     setSpeed
   } = useGraph();
 
   const [isConceptOpen, setIsConceptOpen] = useState(false);
-  const conceptData = CONCEPTS['graph'];
+  const conceptData = ALGORITHM_CONCEPTS[`graph:${activeAlgorithm}`] || CONCEPTS['graph'];
 
   const handleAlgorithmStart = (type: AlgorithmType) => {
     const startNode = selectedNodeId || nodes[0]?.id;

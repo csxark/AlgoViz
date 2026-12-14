@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { Button } from '../../../shared/components/Button';
-import { Plus, Trash2, ArrowUpRight, PlayCircle } from 'lucide-react';
+import { Plus, Trash2, ArrowUpRight, PlayCircle, Search } from 'lucide-react';
 import { AVLOperation } from '../types';
 
 interface ControlPanelProps {
   onInsert: (val: number) => void;
+  onSearch: (val: number) => void;
   onReset: () => void;
   onWorstCase: () => void;
   onRandom: () => void;
@@ -13,6 +14,7 @@ interface ControlPanelProps {
 
 export const ControlPanel: React.FC<ControlPanelProps> = ({
   onInsert,
+  onSearch,
   onReset,
   onWorstCase,
   onRandom,
@@ -26,6 +28,13 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
     if (!isNaN(val)) {
       onInsert(val);
       setInput('');
+    }
+  };
+
+  const handleSearch = () => {
+    const val = parseInt(input);
+    if (!isNaN(val)) {
+      onSearch(val);
     }
   };
 
@@ -44,6 +53,9 @@ export const ControlPanel: React.FC<ControlPanelProps> = ({
           />
           <Button onClick={handleInsert} disabled={isBusy} size="sm">
             <Plus className="w-4 h-4 mr-1" /> Insert
+          </Button>
+          <Button onClick={handleSearch} disabled={isBusy || !input} variant="secondary" size="sm">
+            <Search className="w-4 h-4 mr-1" /> Find
           </Button>
         </div>
         

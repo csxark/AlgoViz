@@ -18,25 +18,25 @@ export const DATA_STRUCTURES: DataStructure[] = [
   {
     id: 'binary-search',
     title: 'Binary Search',
-    description: 'Master the Divide and Conquer strategy. Efficiently find elements in sorted datasets with logarithmic time complexity.',
+    description: 'Master Divide and Conquer with Standard Binary Search, Lower/Upper Bound, Jump Search, and Linear comparison.',
     icon: Search
   },
   {
     id: 'convex-hull',
     title: 'Convex Hull',
-    description: 'Visualize geometric algorithms like Graham Scan and Jarvis March to find the smallest polygon enclosing a set of points.',
+    description: 'Visualize geometric algorithms like Graham Scan, Jarvis March, and Monotone Chain to enclose a set of points.',
     icon: Hexagon
   },
   {
     id: 'pathfinding',
     title: 'Pathfinding',
-    description: 'Visualize how algorithms like Dijkstra, A*, and BFS find the shortest path between nodes in a grid.',
+    description: 'Visualize Dijkstra, A*, Greedy Best-First, Bidirectional BFS, and DFS with Recursive Division maze generation.',
     icon: Navigation
   },
   {
     id: 'dp',
     title: 'Dynamic Programming',
-    description: 'Master optimization problems by visualizing the DP table filling process, recurrence relations, and solution backtracking.',
+    description: 'Visualize LCS, 0/1 Knapsack, Fibonacci, Edit Distance, and Coin Change with recurrence dependencies & backtracking.',
     icon: Table2
   },
   {
@@ -48,61 +48,61 @@ export const DATA_STRUCTURES: DataStructure[] = [
   {
     id: 'matrix',
     title: 'Matrix Operations',
-    description: 'Visualize 2D array algorithms including Spiral Traversal, Rotation, Transpose, and Search in Sorted Matrix.',
+    description: 'Visualize 2D array algorithms: Spiral, Wave, Diagonal Traversal, Rotation, Transpose, Set Zeros, and Staircase Search.',
     icon: Grid3x3
   },
   {
     id: 'avl-tree',
     title: 'AVL Tree',
-    description: 'Master self-balancing binary search trees. Visualize rotations (LL, RR, LR, RL) that keep lookup times optimal.',
+    description: 'Master self-balancing BSTs with LL, RR, LR, RL rotations, search, and side-by-side unbalanced BST comparison.',
     icon: Scale
   },
   {
     id: 'sorting',
     title: 'Sorting Algorithms',
-    description: 'Compare classic sorting algorithms like Quick Sort, Merge Sort, and Bubble Sort in real-time races.',
+    description: 'Compare Bubble, Selection, Insertion, Merge, Quick, Heap, Shell, and Radix Sort in real-time races.',
     icon: BarChart3
   },
   {
     id: 'binary-tree',
     title: 'Binary Tree',
-    description: 'Explore hierarchical data structures where each node has at most two children.',
+    description: 'Explore BST insertion, deletion, search, and animated Inorder, Preorder, Postorder, and Level-Order traversals.',
     icon: Network
   },
   {
     id: 'linked-list',
     title: 'Linked List',
-    description: 'Visualize linear collections of data elements whose order is not given by their physical placement in memory.',
+    description: 'Visualize pointer manipulation for insertion, deletion, reversal, search, and fast/slow middle-node detection.',
     icon: Link2
   },
   {
     id: 'stack',
     title: 'Stack',
-    description: 'Understand the LIFO (Last In, First Out) principle with push and pop operations.',
+    description: 'Understand the LIFO (Last In, First Out) principle with push, pop, peek, and browser history simulations.',
     icon: Layers
   },
   {
     id: 'queue',
     title: 'Queue',
-    description: 'Master the FIFO (First In, First Out) principle for scheduling and buffering.',
+    description: 'Master Simple, Circular, and Priority Queues (FIFO) for scheduling, buffering, and real-world workflows.',
     icon: ListEnd
   },
   {
     id: 'hash-table',
     title: 'Hash Table',
-    description: 'Learn how key-value pairs are stored and retrieved efficiently using hash functions.',
+    description: 'Learn key-value hashing with Chaining, Linear & Quadratic Probing, deletion, and dynamic rehashing.',
     icon: Hash
   },
   {
     id: 'heap',
     title: 'Min/Max Heap',
-    description: 'Visualize priority queues and heap sort using complete binary trees.',
+    description: 'Visualize priority queues, heapify, extract root, and animated Heap Sort using complete binary trees.',
     icon: Triangle
   },
   {
     id: 'graph',
     title: 'Graph Algorithms',
-    description: 'Navigate complex networks using BFS, DFS, and Dijkstra pathfinding algorithms.',
+    description: 'Navigate networks with BFS, DFS, Dijkstra shortest path, and Prim’s & Kruskal’s Minimum Spanning Tree.',
     icon: Share2
   },
   {
@@ -250,6 +250,158 @@ for i from 3 to n:
   while crossProduct(next, top, p[i]) <= 0:
     stack.pop()
   stack.push(p[i])`
+  }
+};
+
+export const ALGORITHM_CONCEPTS: Record<string, { concept: string; pseudocode: string }> = {
+  'sorting:bubble': CONCEPTS['sorting'],
+  'sorting:selection': {
+    concept: 'Selection Sort: Repeatedly finds the minimum element from the unsorted region and swaps it to the front.',
+    pseudocode: `for i from 0 to n-1:
+  minIdx = i
+  for j from i+1 to n-1:
+    if arr[j] < arr[minIdx]: minIdx = j
+  swap(arr[i], arr[minIdx])`
+  },
+  'sorting:insertion': {
+    concept: 'Insertion Sort: Builds the sorted array one item at a time by shifting larger elements right.',
+    pseudocode: `for i from 1 to n-1:
+  key = arr[i], j = i - 1
+  while j >= 0 and arr[j] > key:
+    arr[j+1] = arr[j]; j--
+  arr[j+1] = key`
+  },
+  'sorting:merge': {
+    concept: 'Merge Sort: Divide-and-conquer algorithm that splits the array in half, sorts each half, and merges them in O(n log n).',
+    pseudocode: `function mergeSort(l, r):
+  if l >= r: return
+  mid = (l + r) / 2
+  mergeSort(l, mid); mergeSort(mid+1, r)
+  merge(l, mid, r)`
+  },
+  'sorting:quick': {
+    concept: 'Quick Sort: Partitions elements around a pivot so smaller items precede it and larger items follow it.',
+    pseudocode: `function quickSort(low, high):
+  if low < high:
+    p = partition(low, high)
+    quickSort(low, p - 1)
+    quickSort(p + 1, high)`
+  },
+  'sorting:heap': {
+    concept: 'Heap Sort: Converts the array into a max-heap and repeatedly extracts the maximum element to the end.',
+    pseudocode: `buildMaxHeap(arr)
+for i from n-1 down to 1:
+  swap(arr[0], arr[i])
+  heapify(arr, i, 0)`
+  },
+  'sorting:shell': {
+    concept: 'Shell Sort: Generalizes insertion sort by comparing elements separated by a shrinking gap sequence.',
+    pseudocode: `for gap = n/2; gap > 0; gap /= 2:
+  for i = gap to n-1:
+    temp = arr[i], j = i
+    while j >= gap and arr[j-gap] > temp:
+      arr[j] = arr[j-gap]; j -= gap
+    arr[j] = temp`
+  },
+  'sorting:radix': {
+    concept: 'Radix Sort (LSD): Non-comparative integer sort that groups numbers digit by digit from least to most significant.',
+    pseudocode: `for exp = 1; maxVal / exp > 0; exp *= 10:
+  countingSortByDigit(arr, exp)`
+  },
+  'pathfinding:dijkstra': CONCEPTS['pathfinding'],
+  'pathfinding:astar': {
+    concept: 'A* Search: Uses f(n) = g(n) + h(n) (path cost + Manhattan heuristic) to find shortest paths faster than Dijkstra.',
+    pseudocode: `f[start] = h(start, goal)
+while openSet not empty:
+  curr = min fScore in openSet
+  if curr == goal: return path
+  for neighbor in curr.neighbors:
+    tentativeG = g[curr] + 1
+    if tentativeG < g[neighbor]:
+      g[neighbor] = tentativeG
+      f[neighbor] = tentativeG + h(neighbor, goal)`
+  },
+  'pathfinding:greedy': {
+    concept: 'Greedy Best-First: Expands the node closest to the target according to heuristic h(n). Fast, but not guaranteed shortest.',
+    pseudocode: `openSet.push(h(start, goal), start)
+while openSet not empty:
+  curr = min h(n) in openSet
+  if curr == goal: return path
+  for n in curr.neighbors:
+    if !visited[n]: openSet.push(h(n, goal), n)`
+  },
+  'pathfinding:bfs': CONCEPTS['graph'],
+  'pathfinding:dfs': {
+    concept: 'Depth-First Search: Explores as deep as possible along each branch before backtracking. Does not guarantee shortest path.',
+    pseudocode: `stack.push(start)
+while !stack.isEmpty():
+  u = stack.pop()
+  if !visited[u]:
+    visited[u] = true
+    for v in neighbors[u]: stack.push(v)`
+  },
+  'pathfinding:bidirectional': {
+    concept: 'Bidirectional BFS: Runs two simultaneous breadth-first searches from Start and Finish until their frontiers meet.',
+    pseudocode: `qStart.push(start); qEnd.push(goal)
+while qStart and qEnd non-empty:
+  expand one layer from qStart
+  if intersection found: reconstruct path
+  expand one layer from qEnd
+  if intersection found: reconstruct path`
+  },
+  'graph:bfs': CONCEPTS['graph'],
+  'graph:dfs': {
+    concept: 'DFS explores a graph branch-by-branch using a stack (or recursion) before backtracking.',
+    pseudocode: `stack.push(start)
+while !stack.isEmpty():
+  u = stack.pop()
+  if !visited[u]:
+    visited[u] = true
+    for v in adj[u]: stack.push(v)`
+  },
+  'graph:dijkstra': CONCEPTS['pathfinding'],
+  'graph:prim': {
+    concept: 'Prim’s Algorithm: Grows a Minimum Spanning Tree (MST) from a starting vertex by always picking the cheapest edge to an unvisited node.',
+    pseudocode: `mstSet = {start}
+while mstSet.size < V:
+  pick min-weight edge (u, v) with u in mstSet, v not in mstSet
+  add v to mstSet, add (u, v) to MST`
+  },
+  'graph:kruskal': {
+    concept: 'Kruskal’s Algorithm: Sorts all edges by weight and adds each edge that does not form a cycle using Union-Find.',
+    pseudocode: `sort edges ascending by weight
+for (u, v, w) in edges:
+  if find(u) != find(v):
+    union(u, v)
+    add (u, v) to MST`
+  },
+  'dp:lcs': CONCEPTS['dp'],
+  'dp:knapsack': {
+    concept: '0/1 Knapsack: Maximizes total value within capacity W where each item can be taken at most once.',
+    pseudocode: `if wt[i-1] <= w:
+  dp[i][w] = max(val[i-1] + dp[i-1][w-wt[i-1]], dp[i-1][w])
+else:
+  dp[i][w] = dp[i-1][w]`
+  },
+  'dp:fibonacci': {
+    concept: 'Fibonacci (Tabulation): Solves overlapping subproblems bottom-up in O(n) time.',
+    pseudocode: `dp[0] = 0; dp[1] = 1
+for i from 2 to n:
+  dp[i] = dp[i-1] + dp[i-2]`
+  },
+  'dp:edit_distance': {
+    concept: 'Edit Distance (Levenshtein): Minimum insertions, deletions, or substitutions to transform s1 into s2.',
+    pseudocode: `if s1[i-1] == s2[j-1]:
+  dp[i][j] = dp[i-1][j-1]
+else:
+  dp[i][j] = 1 + min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1])`
+  },
+  'dp:coin_change': {
+    concept: 'Coin Change (Min Coins): Finds the fewest coins needed to form a target amount.',
+    pseudocode: `dp[0] = 0; dp[1..amount] = Infinity
+for a from 1 to amount:
+  for c in coins:
+    if c <= a: dp[a] = min(dp[a], 1 + dp[a - c])`
   }
 };
 

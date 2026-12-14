@@ -15,6 +15,8 @@ export const useMatrix = () => {
   const [speed, setSpeed] = useState<number>(1); // Speed multiplier
   
   const isMounted = useRef(true);
+  const speedRef = useRef(speed);
+  speedRef.current = speed;
   const { play } = useSound();
 
   useEffect(() => {
@@ -23,7 +25,7 @@ export const useMatrix = () => {
   }, []);
 
   const wait = async (baseMs: number = 300) => {
-    await sleep(baseMs / speed);
+    await sleep(baseMs / speedRef.current);
     if (!isMounted.current) throw new Error('Unmounted');
   };
 
@@ -355,6 +357,137 @@ export const useMatrix = () => {
     } catch (e) {}
   };
 
+  const runTranspose = async () => {
+    if (operation !== 'idle') return;
+    try {
+      setOperation('transpose');
+      resetStates();
+      setMessage('Transposing matrix (A[i][j] ↔ A[j][i])...');
+      await wait(400);
+
+      if (rows === cols) {
+        for (let i = 0; i < rows; i++) {
+          updateCell(i, i, { state: 'visited' });
+          for (let j = i + 1; j < cols; j++) {
+            updateCell(i, j, { state: 'active' });
+            updateCell(j, i, { state: 'active' });
+            setMessage(`Swapping [${i}, ${j}] ↔ [${j}, ${i}]`);
+            await wait(350);
+
+            setGrid(prev => {
+              const newG = prev.map(r => r.map(c => ({ ...c })));
+              const temp = newG[i][j];
+              newG[i][j] = newG[j][i];
+              newG[j][i] = temp;
+              newG[i][j].row = i; newG[i][j].col = j;
+              newG[j][i].row = j; newG[j][i].col = i;
+              return newG;
+            });
+            play('pop');
+            await wait(350);
+
+            updateCell(i, j, { state: 'visited' });
+            updateCell(j, i, { state: 'visited' });
+          }
+        }
+      } else {
+        const transposed: MatrixCell[][] = Array.from({ length: cols }, (_, r) =>
+          Array.from({ length: rows }, (_, c) => ({
+            ...grid[c][r],
+            row: r,
+            col: c,
+            state: 'visited' as const
+          }))
+        );
+        setRows(cols);
+        setCols(rows);
+        setGrid(transposed);
+        play('pop');
+        await wait(500);
+      }
+
+      setMessage('Transpose Complete');
+      play('success');
+      setOperation('idle');
+    } catch (e) {}
+  };
+
+  const runWave = async () => {
+    if (operation !== 'idle') return;
+    try {
+      setOperation('wave');
+      resetStates();
+      await wait(250);
+      let count = 1;
+
+      for (let c = 0; c < cols; c++) {
+        if (c % 2 === 0) {
+          for (let r = 0; r < rows; r++) {
+            updateCell(r, c, { state: 'active', visitOrder: count++ });
+            setMessage(`Wave Down Col ${c}: [${r}, ${c}]`);
+            play('click');
+            await wait(220);
+            updateCell(r, c, { state: 'visited' });
+          }
+        } else {
+          for (let r = rows - 1; r >= 0; r--) {
+            updateCell(r, c, { state: 'active', visitOrder: count++ });
+            setMessage(`Wave Up Col ${c}: [${r}, ${c}]`);
+            play('click');
+            await wait(220);
+            updateCell(r, c, { state: 'visited' });
+          }
+        }
+      }
+
+      setMessage('Wave Traversal Complete');
+      play('success');
+      setOperation('idle');
+    } catch (e) {}
+  };
+
+  const runDiagonal = async () => {
+    if (operation !== 'idle') return;
+    try {
+      setOperation('diagonal');
+      resetStates();
+      await wait(250);
+      let count = 1;
+
+      for (let sum = 0; sum <= rows + cols - 2; sum++) {
+        if (sum % 2 === 0) {
+          let r = Math.min(sum, rows - 1);
+          let c = sum - r;
+          while (r >= 0 && c < cols) {
+            updateCell(r, c, { state: 'active', visitOrder: count++ });
+            setMessage(`Diagonal Up-Right: [${r}, ${c}]`);
+            play('click');
+            await wait(220);
+            updateCell(r, c, { state: 'visited' });
+            r--;
+            c++;
+          }
+        } else {
+          let c = Math.min(sum, cols - 1);
+          let r = sum - c;
+          while (c >= 0 && r < rows) {
+            updateCell(r, c, { state: 'active', visitOrder: count++ });
+            setMessage(`Diagonal Down-Left: [${r}, ${c}]`);
+            play('click');
+            await wait(220);
+            updateCell(r, c, { state: 'visited' });
+            r++;
+            c--;
+          }
+        }
+      }
+
+      setMessage('Diagonal Zig-Zag Traversal Complete');
+      play('success');
+      setOperation('idle');
+    } catch (e) {}
+  };
+
   return {
     grid,
     rows,
@@ -370,6 +503,9 @@ export const useMatrix = () => {
     runRotate,
     runSearch,
     runSetZeroes,
+    runTranspose,
+    runWave,
+    runDiagonal,
     resetStates
   };
 };

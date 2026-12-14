@@ -1,9 +1,10 @@
 
 import React, { useState } from 'react';
-import { Layers, Menu, X, Volume2, VolumeX } from 'lucide-react';
+import { Layers, Menu, X, Volume2, VolumeX, Search } from 'lucide-react';
 import { NAV_ITEMS } from '../constants';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useSound } from '../context/SoundContext';
+import { useNavigation } from '../context/NavigationContext';
 import { ViewType } from '../types';
 
 interface HeaderProps {
@@ -13,12 +14,12 @@ interface HeaderProps {
 export const Header: React.FC<HeaderProps> = ({ onNavigate }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { isMuted, toggleMute } = useSound();
+  const { currentView, navigate, openCommandPalette } = useNavigation();
 
   const handleNavClick = (view: ViewType) => {
-    if (onNavigate) {
-      onNavigate(view);
-      setIsMenuOpen(false);
-    }
+    const targetNav = onNavigate || navigate;
+    targetNav(view);
+    setIsMenuOpen(false);
   };
 
   return (
@@ -41,22 +42,39 @@ export const Header: React.FC<HeaderProps> = ({ onNavigate }) => {
             </div>
           </button>
 
-          <div className="flex items-center space-x-8">
+          <div className="flex items-center space-x-6">
             {/* Desktop Navigation */}
             <nav className="hidden md:flex items-center space-x-8">
               {NAV_ITEMS.map((item) => (
                 <button
                   key={item.label}
                   onClick={() => handleNavClick(item.view)}
-                  className="text-[10px] font-black uppercase tracking-widest text-[#00f5ff]/70 hover:text-[#00f5ff] transition-all relative group"
+                  className={`text-[10px] font-black uppercase tracking-widest transition-all relative group ${
+                    currentView === item.view ? 'text-[#00f5ff]' : 'text-[#00f5ff]/70 hover:text-[#00f5ff]'
+                  }`}
                 >
                   {item.label}
-                  <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-[#00f5ff] transition-all group-hover:w-full" />
+                  <span className={`absolute -bottom-1 left-0 h-0.5 bg-[#00f5ff] transition-all ${
+                    currentView === item.view ? 'w-full' : 'w-0 group-hover:w-full'
+                  }`} />
                 </button>
               ))}
             </nav>
 
-            <div className="flex items-center space-x-2 border-l border-white/10 pl-6">
+            <div className="flex items-center space-x-2 border-l border-white/10 pl-4 sm:pl-6">
+              {/* Quick Jump Command Palette */}
+              <button
+                onClick={openCommandPalette}
+                className="flex items-center gap-2 px-3 py-1.5 text-[#00f5ff]/70 hover:text-[#00f5ff] transition-all rounded-xl bg-white/[0.03] hover:bg-white/10 border border-white/10"
+                title="Quick Switcher (Ctrl+K)"
+              >
+                <Search className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline text-[10px] font-black uppercase tracking-widest">Jump</span>
+                <kbd className="hidden lg:inline-block px-1.5 py-0.5 text-[9px] font-mono bg-black/50 border border-white/10 rounded text-white/40">
+                  ⌘K
+                </kbd>
+              </button>
+
               {/* Sound Toggle */}
               <button 
                 onClick={toggleMute}

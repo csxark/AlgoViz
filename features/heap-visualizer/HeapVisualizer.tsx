@@ -27,6 +27,8 @@ export const HeapVisualizer: React.FC<HeapVisualizerProps> = ({ onBack }) => {
     sortedArray, 
     insert, 
     extractRoot, 
+    heapSort,
+    buildRandomHeap,
     speed, 
     setSpeed, 
     reset,
@@ -69,7 +71,8 @@ export const HeapVisualizer: React.FC<HeapVisualizerProps> = ({ onBack }) => {
                     <ControlPanel 
                       onInsert={insert} 
                       onExtract={extractRoot} 
-                      onSort={() => {}} 
+                      onSort={heapSort} 
+                      onBuildRandom={buildRandomHeap}
                       onReset={reset} 
                       onToggleType={toggleType} 
                       heapType={heapType} 

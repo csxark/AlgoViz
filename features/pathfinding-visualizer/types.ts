@@ -13,7 +13,7 @@ export interface GridCell {
   hScore: number;
 }
 
-export type AlgorithmType = 'dijkstra' | 'astar' | 'bfs' | 'dfs';
+export type AlgorithmType = 'dijkstra' | 'astar' | 'greedy' | 'bfs' | 'bidirectional' | 'dfs';
 
 export interface GridState {
   grid: GridCell[][];

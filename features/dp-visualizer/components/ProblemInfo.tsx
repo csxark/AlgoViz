@@ -22,7 +22,16 @@ export const ProblemInfo: React.FC<ProblemInfoProps> = ({ problem }) => {
       recurrence: "dp[i] = dp[i-1] + dp[i-2]",
       desc: "Classic 1D DP example. Each number is the sum of the two preceding ones."
     },
-    edit_distance: { title: "Edit Distance", recurrence: "", desc: "" } // Placeholder
+    edit_distance: {
+      title: "Edit Distance (Levenshtein)",
+      recurrence: "if s1[i-1] == s2[j-1]: dp[i][j] = dp[i-1][j-1]\nelse: dp[i][j] = 1 + min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1])",
+      desc: "Computes the minimum single-character insertions, deletions, or substitutions to convert String 1 into String 2."
+    },
+    coin_change: {
+      title: "Coin Change (Min Coins)",
+      recurrence: "dp[a] = min(1 + dp[a - coin]) for coin <= a",
+      desc: "Finds the fewest coins needed to sum up to the target amount using bottom-up 1D tabulation."
+    }
   }[problem];
 
   return (

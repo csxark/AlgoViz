@@ -14,7 +14,8 @@ export type MatrixOperation =
   | 'search' 
   | 'set-zeroes' 
   | 'transpose'
-  | 'wave';
+  | 'wave'
+  | 'diagonal';
 
 export interface MatrixStep {
   grid: MatrixCell[][];

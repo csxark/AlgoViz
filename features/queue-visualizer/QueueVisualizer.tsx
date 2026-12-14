@@ -27,6 +27,8 @@ export const QueueVisualizer: React.FC<QueueVisualizerProps> = ({ onBack }) => {
     operation,
     message,
     peekIndex,
+    speed: playbackSpeed,
+    setSpeed: setPlaybackSpeed,
     enqueue,
     dequeue,
     peek,
@@ -35,7 +37,6 @@ export const QueueVisualizer: React.FC<QueueVisualizerProps> = ({ onBack }) => {
   } = useQueue();
 
   const [isConceptOpen, setIsConceptOpen] = useState(false);
-  const [playbackSpeed, setPlaybackSpeed] = useState(800); // Inverse of Hz
   const isBusy = operation !== 'idle';
   const conceptData = CONCEPTS['queue'];
 

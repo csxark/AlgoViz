@@ -1,6 +1,6 @@
-import React, { useEffect } from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowLeft, PlayCircle } from 'lucide-react';
+import { ArrowLeft, PlayCircle, BookOpen } from 'lucide-react';
 import { useHashTable } from './hooks/useHashTable';
 import { HashCanvas } from './components/HashCanvas';
 import { ControlPanel } from './components/ControlPanel';
@@ -8,6 +8,8 @@ import { Sidebar } from './components/Sidebar';
 import { Button } from '../../shared/components/Button';
 import { Header } from '../../shared/components/Header';
 import { ChatPanel } from '../ai-tutor/ChatPanel';
+import { ConceptWindow } from '../../shared/components/ConceptWindow';
+import { CONCEPTS } from '../../shared/constants';
 
 interface HashTableVisualizerProps {
   onBack: () => void;
@@ -26,6 +28,8 @@ export const HashTableVisualizer: React.FC<HashTableVisualizerProps> = ({ onBack
     message,
     insert,
     search,
+    remove,
+    rehash,
     reset,
     
     // Playback
@@ -39,6 +43,9 @@ export const HashTableVisualizer: React.FC<HashTableVisualizerProps> = ({ onBack
     speed,
     setSpeed
   } = useHashTable();
+
+  const [isConceptOpen, setIsConceptOpen] = useState(false);
+  const conceptData = CONCEPTS['hash-table'];
 
   // Enhanced Collision Demo
   const runCollisionDemo = async () => {
@@ -86,7 +93,16 @@ export const HashTableVisualizer: React.FC<HashTableVisualizerProps> = ({ onBack
               <h1 className="text-xl sm:text-2xl font-bold">Hash Table</h1>
             </div>
             
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
+              <button 
+                onClick={() => setIsConceptOpen(!isConceptOpen)}
+                className={`flex items-center space-x-2 px-4 py-2 rounded-full border transition-all ${
+                  isConceptOpen ? 'bg-[#00f5ff] text-black border-[#00f5ff]' : 'bg-white/5 border-white/10 text-[#00f5ff]/70 hover:bg-white/10'
+                }`}
+              >
+                <BookOpen className="w-4 h-4" />
+                <span className="text-[10px] font-black uppercase tracking-widest">Logic Docs</span>
+              </button>
               <Button size="sm" variant="secondary" onClick={runCollisionDemo}>
                 <PlayCircle className="w-4 h-4 mr-2" /> Collision Demo
               </Button>
@@ -103,6 +119,7 @@ export const HashTableVisualizer: React.FC<HashTableVisualizerProps> = ({ onBack
               <ControlPanel 
                 onInsert={insert}
                 onSearch={search}
+                onDelete={remove}
                 onReset={reset}
                 method={method}
                 onMethodChange={setMethod}
@@ -138,8 +155,16 @@ export const HashTableVisualizer: React.FC<HashTableVisualizerProps> = ({ onBack
           itemsCount={itemsCount}
           tableSize={tableSize}
           loadFactor={loadFactor}
-          onRehash={() => {}} // Rehash visualization is complex, keeping simple for now
+          onRehash={rehash}
           isBusy={isPlaying}
+        />
+
+        <ConceptWindow
+          isOpen={isConceptOpen}
+          onClose={() => setIsConceptOpen(false)}
+          title="Hash Table"
+          concept={conceptData.concept}
+          pseudocode={conceptData.pseudocode}
         />
 
         {/* <ChatPanel 

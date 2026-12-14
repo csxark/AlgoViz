@@ -1,4 +1,4 @@
-export type DPProblemType = 'fibonacci' | 'lcs' | 'knapsack' | 'edit_distance';
+export type DPProblemType = 'fibonacci' | 'lcs' | 'knapsack' | 'edit_distance' | 'coin_change';
 
 export interface CellState {
   value: number | string | null;
