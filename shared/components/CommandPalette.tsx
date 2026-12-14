@@ -56,9 +56,9 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
       {
         id: 'patterns' as ViewType,
         title: 'LeetCode Famous Patterns',
-        subtitle: 'Sliding Window, Two Pointers, Monotonic Stack, Top K, Backtracking & more',
+        subtitle: '22 patterns: Sliding Window, Cyclic Sort, Monotonic Stack/Deque, Shortest Path, K-Way Merge & more',
         icon: Sparkles,
-        keywords: 'leetcode interview patterns sliding window two pointers monotonic stack dp',
+        keywords: 'leetcode interview patterns sliding window two pointers monotonic stack cyclic sort k-way merge dp',
       },
       ...DATA_STRUCTURES.map((ds) => ({
         id: ds.id,

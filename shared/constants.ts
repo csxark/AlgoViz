@@ -371,28 +371,28 @@ put(key, val):
 
 export const VIEW_TO_PATTERN_MAP: Partial<Record<ViewType, string>> = {
   'binary-search': 'binary-search-answer',
-  'linked-list': 'fast-slow',
+  'linked-list': 'in-place-reversal',
   'stack': 'monotonic-stack',
-  'queue': 'tree-bfs-dfs',
+  'queue': 'monotonic-queue',
   'hash-table': 'sliding-window',
-  'lru-cache': 'sliding-window',
+  'lru-cache': 'design-structures',
   'sliding-window': 'sliding-window',
   'binary-tree': 'tree-bfs-dfs',
   'avl-tree': 'tree-bfs-dfs',
   'red-black-tree': 'tree-bfs-dfs',
   'b-tree': 'tree-bfs-dfs',
   'splay-tree': 'tree-bfs-dfs',
-  'heap': 'top-k-heaps',
-  'trie': 'backtracking',
+  'heap': 'k-way-merge',
+  'trie': 'trie-prefix',
   'segment-tree': 'prefix-sum',
-  'fenwick-tree': 'prefix-sum',
-  'graph': 'topo-union-find',
+  'fenwick-tree': 'bit-manipulation',
+  'graph': 'shortest-path',
   'union-find': 'topo-union-find',
-  'sorting': 'merge-intervals',
+  'sorting': 'cyclic-sort',
   'dp': 'dp-patterns',
-  'pathfinding': 'topo-union-find',
-  'matrix': 'prefix-sum',
-  'convex-hull': 'merge-intervals',
+  'pathfinding': 'shortest-path',
+  'matrix': 'matrix-islands',
+  'convex-hull': 'greedy-sweep',
 };
 
 export const ALGORITHM_CONCEPTS: Record<string, { concept: string; pseudocode: string }> = {
@@ -614,6 +614,6 @@ export const TECH_STACK = [
 
 export const STATS = [
   { value: '23+', label: 'Data Structures & Labs' },
-  { value: '12+', label: 'LeetCode Patterns' },
+  { value: '22', label: 'LeetCode Patterns' },
   { value: '4', label: 'Guided Learning Paths' },
 ];

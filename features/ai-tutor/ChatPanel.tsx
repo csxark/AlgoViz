@@ -2,8 +2,23 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Send, Mic, Image as ImageIcon, X, Sparkles, Loader2, Terminal, Info } from 'lucide-react';
-import { generateTutorResponse, analyzeStructureImage, ChatMessage } from '../../services/ai';
 import { useSound } from '../../shared/context/SoundContext';
+
+export interface ChatMessage {
+  role: 'user' | 'model';
+  text: string;
+}
+
+const generateTutorResponse = async (
+  _history: ChatMessage[],
+  _newMessage: string,
+  context: string,
+  _onHighlight?: (val: number) => void
+): Promise<string> => {
+  return `AI Tutor is currently disabled in offline mode. Use Logic Docs or Documentation for ${context || 'this structure'}.`;
+};
+
+const analyzeStructureImage = async (_base64Image: string): Promise<number[] | null> => null;
 
 interface ChatPanelProps {
   context: string;
