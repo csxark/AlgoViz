@@ -30,6 +30,10 @@ const DPVisualizer = lazy(() => import('./features/dp-visualizer/DPVisualizer').
 const PathfindingVisualizer = lazy(() => import('./features/pathfinding-visualizer/PathfindingVisualizer').then(module => ({ default: module.PathfindingVisualizer })));
 const ConvexHullVisualizer = lazy(() => import('./features/convex-hull-visualizer/ConvexHullVisualizer').then(module => ({ default: module.ConvexHullVisualizer })));
 const BinarySearchVisualizer = lazy(() => import('./features/binary-search/BinarySearchVisualizer').then(module => ({ default: module.BinarySearchVisualizer })));
+const RedBlackTreeVisualizer = lazy(() => import('./features/red-black-tree-visualizer/RedBlackTreeVisualizer').then(module => ({ default: module.RedBlackTreeVisualizer })));
+const BTreeVisualizer = lazy(() => import('./features/b-tree-visualizer/BTreeVisualizer').then(module => ({ default: module.BTreeVisualizer })));
+const FenwickTreeVisualizer = lazy(() => import('./features/fenwick-tree-visualizer/FenwickTreeVisualizer').then(module => ({ default: module.FenwickTreeVisualizer })));
+const UnionFindVisualizer = lazy(() => import('./features/union-find-visualizer/UnionFindVisualizer').then(module => ({ default: module.UnionFindVisualizer })));
 
 const LoadingFallback = () => (
   <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center">
@@ -60,7 +64,9 @@ const App: React.FC = () => {
       // case 'about':
       //   return <AboutPage onNavigate={setCurrentView} />;
       case 'documentation':
-        return <DocumentationPage onNavigate={setCurrentView} />;
+        return <DocumentationPage onNavigate={setCurrentView} initialSection="ds" />;
+      case 'patterns':
+        return <DocumentationPage onNavigate={setCurrentView} initialSection="patterns" />;
       case 'binary-tree':
         return <TreeVisualizer onBack={() => setCurrentView('landing')} />;
       case 'linked-list':
@@ -81,6 +87,14 @@ const App: React.FC = () => {
         return <SortingVisualizer onBack={() => setCurrentView('landing')} />;
       case 'avl-tree':
         return <AVLVisualizer onBack={() => setCurrentView('landing')} />;
+      case 'red-black-tree':
+        return <RedBlackTreeVisualizer onBack={() => setCurrentView('landing')} />;
+      case 'b-tree':
+        return <BTreeVisualizer onBack={() => setCurrentView('landing')} />;
+      case 'fenwick-tree':
+        return <FenwickTreeVisualizer onBack={() => setCurrentView('landing')} />;
+      case 'union-find':
+        return <UnionFindVisualizer onBack={() => setCurrentView('landing')} />;
       case 'matrix':
         return <MatrixVisualizer onBack={() => setCurrentView('landing')} />;
       case 'segment-tree':

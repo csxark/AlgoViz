@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Search, ArrowRight, FileText, Home, X, Command } from 'lucide-react';
+import { Search, ArrowRight, FileText, Home, X, Command, Sparkles } from 'lucide-react';
 import { DATA_STRUCTURES } from '../constants';
 import { ViewType } from '../types';
 import { useSound } from '../context/SoundContext';
@@ -38,6 +38,13 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({
         subtitle: 'C, C++, Java, and Python implementations',
         icon: FileText,
         keywords: 'docs documentation code snippets theory complexity',
+      },
+      {
+        id: 'patterns' as ViewType,
+        title: 'LeetCode Famous Patterns',
+        subtitle: 'Sliding Window, Two Pointers, Monotonic Stack, Top K, Backtracking & more',
+        icon: Sparkles,
+        keywords: 'leetcode interview patterns sliding window two pointers monotonic stack dp',
       },
       ...DATA_STRUCTURES.map((ds) => ({
         id: ds.id,

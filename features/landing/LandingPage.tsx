@@ -184,8 +184,8 @@ const DemoVisualizer = () => {
 const PROTOCOL_CATEGORIES: { id: string; label: string; ids?: ViewType[] }[] = [
   { id: 'all', label: 'All Protocols' },
   { id: 'search-sort', label: 'Sorting & Search', ids: ['sorting', 'binary-search'] },
-  { id: 'trees', label: 'Trees & Heaps', ids: ['binary-tree', 'avl-tree', 'heap', 'trie', 'segment-tree'] },
-  { id: 'graphs', label: 'Graphs & Grid', ids: ['graph', 'pathfinding', 'matrix'] },
+  { id: 'trees', label: 'Trees & Heaps', ids: ['binary-tree', 'avl-tree', 'red-black-tree', 'b-tree', 'heap', 'trie', 'segment-tree', 'fenwick-tree'] },
+  { id: 'graphs', label: 'Graphs & Grid', ids: ['graph', 'pathfinding', 'union-find', 'matrix'] },
   { id: 'linear', label: 'Linear & Hashing', ids: ['linked-list', 'stack', 'queue', 'hash-table'] },
   { id: 'dp-geo', label: 'DP & Geometry', ids: ['dp', 'convex-hull'] },
 ];
@@ -285,12 +285,22 @@ export const LandingPage: React.FC<{ onNavigate: (view: ViewType) => void }> = (
 
               <button 
                 onClick={() => onNavigate('documentation')}
-                className="w-full sm:w-auto group relative px-8 md:px-12 py-4 md:py-5 border-2 border-[#00f5ff]/30 text-[#00f5ff] font-black text-base md:text-lg rounded-full overflow-hidden transition-all hover:border-[#00f5ff] hover:bg-[#00f5ff]/5"
+                className="w-full sm:w-auto group relative px-8 md:px-10 py-4 md:py-5 border-2 border-[#00f5ff]/30 text-[#00f5ff] font-black text-base md:text-lg rounded-full overflow-hidden transition-all hover:border-[#00f5ff] hover:bg-[#00f5ff]/5"
               >
                 <span className="relative z-10 flex items-center justify-center uppercase tracking-tighter">
                   DOCUMENTATION <FileText className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
                 </span>
                 <div className="absolute inset-0 bg-[#00f5ff]/10 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
+              </button>
+
+              <button 
+                onClick={() => onNavigate('patterns')}
+                className="w-full sm:w-auto group relative px-8 md:px-10 py-4 md:py-5 border-2 border-white/15 text-white font-black text-base md:text-lg rounded-full overflow-hidden transition-all hover:border-[#00f5ff] hover:text-[#00f5ff]"
+              >
+                <span className="relative z-10 flex items-center justify-center uppercase tracking-tighter">
+                  LEETCODE PATTERNS <Code2 className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                </span>
+                <div className="absolute inset-0 bg-[#00f5ff]/5 translate-y-full group-hover:translate-y-0 transition-transform duration-300" />
               </button>
             </motion.div>
           </motion.div>

@@ -1,5 +1,5 @@
 
-import { Network, Link2, Layers, ListEnd, Share2, Hash, Triangle, Zap, Brain, Globe, Briefcase, Code2, Cpu, BarChart, GitMerge, BarChart3, Scale, Grid3x3, Split, Table2, Navigation, Hexagon, Search, FileText } from 'lucide-react';
+import { Network, Link2, Layers, ListEnd, Share2, Hash, Triangle, Zap, Brain, Globe, Briefcase, Code2, Cpu, BarChart, GitMerge, BarChart3, Scale, Grid3x3, Split, Table2, Navigation, Hexagon, Search, FileText, GitBranch, Binary, Boxes, Workflow } from 'lucide-react';
 import { DataStructure, NavItem, ViewType } from './types';
 
 export const ANIMATION_CONFIG = {
@@ -56,6 +56,30 @@ export const DATA_STRUCTURES: DataStructure[] = [
     title: 'AVL Tree',
     description: 'Master self-balancing BSTs with LL, RR, LR, RL rotations, search, and side-by-side unbalanced BST comparison.',
     icon: Scale
+  },
+  {
+    id: 'red-black-tree',
+    title: 'Red-Black Tree',
+    description: 'Visualize balanced BST invariants with Red/Black coloring, uncle recoloring, and automatic rotations.',
+    icon: GitBranch
+  },
+  {
+    id: 'b-tree',
+    title: 'B-Tree (2-3-4)',
+    description: 'Explore multi-way balanced search trees used in databases and filesystems with dynamic node splitting.',
+    icon: Boxes
+  },
+  {
+    id: 'fenwick-tree',
+    title: 'Fenwick Tree (BIT)',
+    description: 'Compute prefix sums and point updates in O(log n) using bitwise least-significant-bit index jumps.',
+    icon: Binary
+  },
+  {
+    id: 'union-find',
+    title: 'Disjoint Set (DSU)',
+    description: 'Visualize dynamic connectivity forests with Union by Rank and Path Compression in near O(1) time.',
+    icon: Workflow
   },
   {
     id: 'sorting',
@@ -250,6 +274,51 @@ for i from 3 to n:
   while crossProduct(next, top, p[i]) <= 0:
     stack.pop()
   stack.push(p[i])`
+  },
+  'red-black-tree': {
+    concept: 'A Red-Black Tree is a self-balancing BST where every node is Red or Black, the root is Black, no two Reds are adjacent, and every root-to-leaf path has equal black-height.',
+    pseudocode: `insert(z) as RED
+while z.parent is RED:
+  if uncle is RED:
+    parent = BLACK; uncle = BLACK; grandparent = RED
+    z = grandparent
+  else:
+    if z is inner child: rotate(parent)
+    parent = BLACK; grandparent = RED
+    rotate(grandparent)
+root = BLACK`
+  },
+  'b-tree': {
+    concept: 'A B-Tree (Order 4 / 2-3-4 Tree) keeps all leaves at the same depth by storing multiple sorted keys per node and splitting full nodes upward.',
+    pseudocode: `if root is full (3 keys):
+  newRoot = Node(); newRoot.children[0] = root
+  splitChild(newRoot, 0)
+insertNonFull(curr, key)`
+  },
+  'fenwick-tree': {
+    concept: 'A Fenwick Tree (Binary Indexed Tree) maintains cumulative prefix sums in an array where each index i stores a range of length (i & -i).',
+    pseudocode: `update(i, delta):
+  while i <= n:
+    bit[i] += delta
+    i += (i & -i)
+
+query(i):
+  sum = 0
+  while i > 0:
+    sum += bit[i]
+    i -= (i & -i)
+  return sum`
+  },
+  'union-find': {
+    concept: 'Disjoint Set Union tracks non-overlapping sets using parent trees. Path Compression flattens trees during find(), while Union by Rank keeps trees shallow.',
+    pseudocode: `find(x):
+  if parent[x] != x:
+    parent[x] = find(parent[x]) // Path Compression
+  return parent[x]
+
+union(a, b):
+  ra = find(a); rb = find(b)
+  attach smaller rank tree under larger rank`
   }
 };
 
@@ -408,6 +477,7 @@ for a from 1 to amount:
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Home', view: 'landing' },
   { label: 'Documentation', view: 'documentation' },
+  { label: 'LeetCode Patterns', view: 'patterns' },
   // { label: 'About', view: 'about' },
 ];
 
@@ -444,7 +514,7 @@ export const TECH_STACK = [
 ];
 
 export const STATS = [
-  { value: '16+', label: 'Data Structures' },
-  { value: 'AI', label: 'Real-Time Explanations' },
+  { value: '20+', label: 'Data Structures' },
+  { value: '12+', label: 'LeetCode Patterns' },
   { value: '100%', label: 'Free & Open Source' },
 ];

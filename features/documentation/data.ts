@@ -1293,5 +1293,288 @@ int orientation(struct Point p, struct Point q, struct Point r) {
 }` 
       }
     ]
+  },
+  'red-black-tree': {
+    id: 'red-black-tree',
+    title: 'Red-Black Tree',
+    theory: 'A Red-Black Tree is a self-balancing Binary Search Tree where each node carries a color bit (RED or BLACK). It guarantees O(log n) height by enforcing five invariants: root is black, no two adjacent red nodes exist, and every path from any node to its descendant NULL leaves contains the same number of black nodes.',
+    operations: ['Insert & Fixup', 'Recoloring (Red Uncle)', 'Left/Right Rotations', 'Search'],
+    complexity: { time: 'O(log n)', space: 'O(n)' },
+    snippets: [
+      {
+        language: 'python',
+        code: `class RBNode:
+    def __init__(self, val, color="RED"):
+        self.val = val
+        self.color = color
+        self.left = self.right = self.parent = None
+
+def fix_insert(root, z):
+    while z.parent and z.parent.color == "RED":
+        gp = z.parent.parent
+        uncle = gp.right if z.parent == gp.left else gp.left
+        if uncle and uncle.color == "RED":
+            z.parent.color = uncle.color = "BLACK"
+            gp.color = "RED"
+            z = gp
+        else:
+            # Perform rotation + recolor
+            break
+    root.color = "BLACK"`
+      },
+      {
+        language: 'cpp',
+        code: `enum Color { RED, BLACK };
+struct RBNode {
+    int val; Color color;
+    RBNode *left, *right, *parent;
+};
+
+void fixInsert(RBNode*& root, RBNode* z) {
+    while (z != root && z->parent->color == RED) {
+        RBNode* gp = z->parent->parent;
+        RBNode* uncle = (z->parent == gp->left) ? gp->right : gp->left;
+        if (uncle && uncle->color == RED) {
+            z->parent->color = uncle->color = BLACK;
+            gp->color = RED;
+            z = gp;
+        } else {
+            // Rotate & recolor based on LL/LR/RR/RL
+            break;
+        }
+    }
+    root->color = BLACK;
+}`
+      },
+      {
+        language: 'java',
+        code: `void fixInsert(RBNode z) {
+    while (z != root && z.parent.color == RED) {
+        RBNode gp = z.parent.parent;
+        RBNode uncle = (z.parent == gp.left) ? gp.right : gp.left;
+        if (uncle != null && uncle.color == RED) {
+            z.parent.color = BLACK;
+            uncle.color = BLACK;
+            gp.color = RED;
+            z = gp;
+        } else {
+            // Perform rotation & recolor
+            break;
+        }
+    }
+    root.color = BLACK;
+}`
+      },
+      {
+        language: 'c',
+        code: `// Red-Black Invariants:
+// 1. Every node is RED or BLACK
+// 2. Root is always BLACK
+// 3. No RED node has a RED child
+// 4. Every root-to-NIL path has equal BLACK count`
+      }
+    ]
+  },
+  'b-tree': {
+    id: 'b-tree',
+    title: 'B-Tree (2-3-4 Tree)',
+    theory: 'A B-Tree is a self-balancing multi-way search tree designed to minimize disk reads in databases and filesystems. Unlike binary trees, each B-Tree node holds multiple sorted keys and branches to multiple children. When a node reaches capacity (2t - 1 keys), it splits around its median key and promotes it upward.',
+    operations: ['Insert Key', 'Preemptive Split', 'Search Multi-Way', 'Sorted / Random Build'],
+    complexity: { time: 'O(log n)', space: 'O(n)' },
+    snippets: [
+      {
+        language: 'python',
+        code: `class BTreeNode:
+    def __init__(self, leaf=True):
+        self.keys = []
+        self.children = []
+        self.leaf = leaf
+
+def search(node, k):
+    i = 0
+    while i < len(node.keys) and k > node.keys[i]:
+        i += 1
+    if i < len(node.keys) and node.keys[i] == k:
+        return True
+    return False if node.leaf else search(node.children[i], k)`
+      },
+      {
+        language: 'cpp',
+        code: `bool searchBTree(BTreeNode* node, int k) {
+    int i = 0;
+    while (i < (int)node->keys.size() && k > node->keys[i]) i++;
+    if (i < (int)node->keys.size() && node->keys[i] == k) return true;
+    if (node->leaf) return false;
+    return searchBTree(node->children[i], k);
+}`
+      },
+      {
+        language: 'java',
+        code: `boolean search(BTreeNode node, int k) {
+    int i = 0;
+    while (i < node.keys.size() && k > node.keys.get(i)) i++;
+    if (i < node.keys.size() && node.keys.get(i) == k) return true;
+    if (node.leaf) return false;
+    return search(node.children.get(i), k);
+}`
+      },
+      {
+        language: 'c',
+        code: `int searchBTree(struct BTreeNode* node, int k) {
+    int i = 0;
+    while (i < node->n && k > node->keys[i]) i++;
+    if (i < node->n && node->keys[i] == k) return 1;
+    if (node->leaf) return 0;
+    return searchBTree(node->children[i], k);
+}`
+      }
+    ]
+  },
+  'fenwick-tree': {
+    id: 'fenwick-tree',
+    title: 'Fenwick Tree (BIT)',
+    theory: 'A Fenwick Tree (Binary Indexed Tree) is a compact 1-indexed array structure that supports prefix sum queries and point updates in O(log n) time and O(n) space. It works by isolating the lowest set bit (i & -i) to jump across power-of-two responsibility ranges.',
+    operations: ['Point Update (+delta)', 'Prefix Sum Query', 'Range Sum [L..R]', 'Bitwise LSB Jump'],
+    complexity: { time: 'O(log n) per op', space: 'O(n)' },
+    snippets: [
+      {
+        language: 'python',
+        code: `class FenwickTree:
+    def __init__(self, n):
+        self.bit = [0] * (n + 1)
+
+    def update(self, i, delta):
+        while i < len(self.bit):
+            self.bit[i] += delta
+            i += i & -i
+
+    def query(self, i):
+        s = 0
+        while i > 0:
+            s += self.bit[i]
+            i -= i & -i
+        return s`
+      },
+      {
+        language: 'cpp',
+        code: `struct Fenwick {
+    vector<int> bit;
+    Fenwick(int n) : bit(n + 1, 0) {}
+    void update(int i, int delta) {
+        for (; i < (int)bit.size(); i += i & -i) bit[i] += delta;
+    }
+    int query(int i) {
+        int sum = 0;
+        for (; i > 0; i -= i & -i) sum += bit[i];
+        return sum;
+    }
+};`
+      },
+      {
+        language: 'java',
+        code: `class FenwickTree {
+    int[] bit;
+    FenwickTree(int n) { bit = new int[n + 1]; }
+    void update(int i, int delta) {
+        for (; i < bit.length; i += i & -i) bit[i] += delta;
+    }
+    int query(int i) {
+        int sum = 0;
+        for (; i > 0; i -= i & -i) sum += bit[i];
+        return sum;
+    }
+}`
+      },
+      {
+        language: 'c',
+        code: `void updateBIT(int* bit, int n, int i, int delta) {
+    for (; i <= n; i += i & -i) bit[i] += delta;
+}
+int queryBIT(int* bit, int i) {
+    int sum = 0;
+    for (; i > 0; i -= i & -i) sum += bit[i];
+    return sum;
+}`
+      }
+    ]
+  },
+  'union-find': {
+    id: 'union-find',
+    title: 'Disjoint Set (Union-Find)',
+    theory: 'Disjoint Set Union (DSU) maintains a partition of elements into disjoint sets represented as parent-pointer trees. Combining Union by Rank (attaching shallower trees under deeper roots) with Path Compression (flattening paths during Find) yields amortized O(α(n)) — practically constant time.',
+    operations: ['Union by Rank', 'Find with Path Compression', 'Connected Check', 'Component Count'],
+    complexity: { time: 'O(α(n)) ≈ O(1)', space: 'O(n)' },
+    snippets: [
+      {
+        language: 'python',
+        code: `class UnionFind:
+    def __init__(self, n):
+        self.parent = list(range(n))
+        self.rank = [0] * n
+
+    def find(self, x):
+        if self.parent[x] != x:
+            self.parent[x] = self.find(self.parent[x])
+        return self.parent[x]
+
+    def union(self, a, b):
+        ra, rb = self.find(a), self.find(b)
+        if ra == rb: return False
+        if self.rank[ra] < self.rank[rb]: ra, rb = rb, ra
+        self.parent[rb] = ra
+        if self.rank[ra] == self.rank[rb]: self.rank[ra] += 1
+        return True`
+      },
+      {
+        language: 'cpp',
+        code: `struct DSU {
+    vector<int> p, r;
+    DSU(int n) : p(n), r(n, 0) { iota(p.begin(), p.end(), 0); }
+    int find(int x) { return p[x] == x ? x : p[x] = find(p[x]); }
+    bool unite(int a, int b) {
+        a = find(a); b = find(b);
+        if (a == b) return false;
+        if (r[a] < r[b]) swap(a, b);
+        p[b] = a;
+        if (r[a] == r[b]) r[a]++;
+        return true;
+    }
+};`
+      },
+      {
+        language: 'java',
+        code: `class UnionFind {
+    int[] p, r;
+    UnionFind(int n) {
+        p = new int[n]; r = new int[n];
+        for (int i = 0; i < n; i++) p[i] = i;
+    }
+    int find(int x) { return p[x] == x ? x : (p[x] = find(p[x])); }
+    boolean union(int a, int b) {
+        int ra = find(a), rb = find(b);
+        if (ra == rb) return false;
+        if (r[ra] < r[rb]) { int t = ra; ra = rb; rb = t; }
+        p[rb] = ra;
+        if (r[ra] == r[rb]) r[ra]++;
+        return true;
+    }
+}`
+      },
+      {
+        language: 'c',
+        code: `int find(int* p, int x) {
+    if (p[x] != x) p[x] = find(p, p[x]);
+    return p[x];
+}
+int unite(int* p, int* r, int a, int b) {
+    a = find(p, a); b = find(p, b);
+    if (a == b) return 0;
+    if (r[a] < r[b]) { int t = a; a = b; b = t; }
+    p[b] = a;
+    if (r[a] == r[b]) r[a]++;
+    return 1;
+}`
+      }
+    ]
   }
 };
